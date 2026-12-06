@@ -39,17 +39,8 @@
           ]
         },
         {
-          "file": "FiniteZakUnitary.lean",
-          "names": [
-            "zakIndex",
-            "zakIndex_bijective"
-          ]
-        },
-        {
           "file": "ZakInverse.lean",
           "names": [
-            "zakEquiv",
-            "zakInv",
             "ph"
           ]
         },
@@ -64,11 +55,37 @@
           "file": "Candidates.lean",
           "names": [
             "gaussPhase",
-            "gaussCand",
             "GaussZeroUnique"
           ]
+        },
+        {
+          "file": "FiniteZakUnitary.lean",
+          "names": [
+            "zakIndex",
+            "zakIndex_lt",
+            "zakIndex_injective",
+            "zakIndex_bijective"
+          ],
+          "library_only": [
+            "zakIndex_lt",
+            "zakIndex_injective"
+          ]
+        },
+        {
+          "file": "ZakInverse.lean",
+          "names": [
+            "zakEquiv",
+            "zakInv"
+          ]
+        },
+        {
+          "file": "Candidates.lean",
+          "names": [
+            "gaussCand"
+          ]
         }
-      ]
+      ],
+      "defs": true
     },
     {
       "title": "The finite Zak formulation (§2)",
@@ -184,17 +201,17 @@
     }
   ],
   "docs": {
-    "gaussZak": "The Zak transform of the Gaussian, `F(x, y) = ∑_{r ∈ ℤ} φ(x - r) e^{2πiry}`, as a `tsum`\n(summable by `summable_gaussZak_term` below).",
+    "gaussZak": "The Zak transform of the Gaussian, `F(x, y) = ∑_{r ∈ ℤ} φ(x - r) e^{2πiry}`, as a `tsum`\n(summable by `summable_gaussZak_term`).",
     "Admissible": "A window `f` is admissible when the `d²` Gabor vectors `gabor f n m`, `n m < d`, are\northonormal for `ip`.",
     "scaledEnergy": "The rescaled critical energy `A_d(f) = d² E_N(f)`, `N = d²`.",
-    "aMin": "The minimal rescaled critical energy `a_d`: the infimum of `scaledEnergy` over admissible\nwindows. This is Mathlib's `iInf` on `ℝ`, which is `0` for an empty family; by `zakInv_admissible`\nbelow the family is nonempty for every `d ≥ 1`.",
+    "aMin": "The minimal rescaled critical energy `a_d`: the infimum of `scaledEnergy` over admissible\nwindows. This is Mathlib's `iInf` on `ℝ`, which is `0` for an empty family; by `zakInv_admissible`\nthe family is nonempty for every `d ≥ 1`.",
     "zakIndex_bijective": "The index map `(b, r) ↦ b d + r` is a bijection from `ZMod d × ZMod d` to `ZMod (d * d)`.\nA supporting statement: the definition of `zakEquiv` uses it.",
-    "zakInv": "The inverse finite Zak transform,\n`(Z⁻¹ G)(b d + r) = d^{-1/2} ∑_x e^{2πi b x / d} G(-x, r)` (see `zak_zakInv` below).",
+    "zakInv": "The inverse finite Zak transform,\n`(Z⁻¹ G)(b d + r) = d^{-1/2} ∑_x e^{2πi b x / d} G(-x, r)` (see `zak_zakInv`).",
     "ph": "The phase map `ph w = w / |w|` (and `ph 0 = 0`).",
     "zakExt": "The twisted continuation of a `d × d` array `u` to `ℤ²`:\n`zakExt d u (q, r) = e^{-2πi q ⌊r/d⌋ / d} · u (q mod d) (r mod d)`.",
     "gaussPhase": "The Gaussian phase `U` of §3.1 on the `d × d` grid, in Zak coordinates:\n`gaussPhase d q r = ph (F (r / d, (-q) / d))` with `F = gaussZak` (the note's `U_{m,n}` with\n`m = r`, `n = -q`).",
     "gaussCand": "The Gaussian trial window `Z⁻¹ (d⁻¹ U)`, the window whose Zak transform is `d⁻¹` times the\nGaussian phase.",
-    "GaussZeroUnique": "The uniqueness statement for the zero of the Gaussian Zak transform in `[0,1)²` (Appendix A.3):\nevery zero is `(1/2, 1/2)`. It is proved as `gaussZeroUnique` below.",
+    "GaussZeroUnique": "The uniqueness statement for the zero of the Gaussian Zak transform in `[0,1)²` (Appendix A.3):\nevery zero is `(1/2, 1/2)`. It is proved as `gaussZeroUnique`.",
     "ip_gabor_orthonormal_iff_zak_norm": "**The critical Gabor criterion (§2).** The `d²` Gabor vectors `gabor f n m`, `n m < d`, are\northonormal for `ip` if and only if the finite Zak transform has constant modulus `|Z f| = 1/d`.",
     "zak_zakInv": "**The inverse finite Zak transform (§2).** `Z (Z⁻¹ G) = G` for every array `G` on\n`ZMod d × ZMod d`.",
     "zakInv_admissible": "**Windows from unit-modulus arrays (§2).** For a unit-modulus array `u` on `ZMod d × ZMod d`,\nthe window `Z⁻¹ (d⁻¹ u)`, whose Zak transform is `d⁻¹ u` by `zak_zakInv`, is admissible. In\nparticular admissible windows exist for every `d ≥ 1`.",

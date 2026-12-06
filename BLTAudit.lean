@@ -11,7 +11,8 @@ Lean 4 + Mathlib companion to J. Park, "Relative asymptotic optimality of finite
 windows" (25 Sep 2026; `paper/relative_asymptotic_optimality.pdf` in this repository).
 
 Every file under `BLTAudit/` is built automatically (lakefile globs `BLTAudit.+`), so this root
-file imports nothing beyond Mathlib. Shared definitions are in `BLTAudit/Basic.lean`.
+file imports nothing beyond Mathlib. The definitions that the registered statements use are in
+`BLTAudit/Defs.lean`; the other shared definitions are in `BLTAudit/Basic.lean`.
 
 This is the Palomar edition: the library of the development repository
 (github.com/JosiahPark/balian-low-asymptotics-hermitian-optimality) ported to Lean's module system.

@@ -42,26 +42,12 @@ section Defs
 
 variable {d : ℕ} [NeZero d]
 
-/-- **F1.** A window `f` is admissible when the Gabor vectors `gabor f n m`, `n m < d`, are
-orthonormal for `ip`. -/
-def Admissible (f : ZMod (d * d) → ℂ) : Prop :=
-  ∀ n m n' m' : ℕ, n < d → m < d → n' < d → m' < d →
-    ip (gabor f n m) (gabor f n' m') = if n = n' ∧ m = m' then (1 : ℂ) else 0
-
-/-- **F1.** The rescaled critical energy `d² E_N(f)`, `N = d²`. -/
-def scaledEnergy (f : ZMod (d * d) → ℂ) : ℝ := (d : ℝ) ^ 2 * energy f
-
 /-- The rescaled energy is nonnegative. -/
 theorem scaledEnergy_nonneg (f : ZMod (d * d) → ℂ) : 0 ≤ scaledEnergy f := by
   unfold scaledEnergy
   exact mul_nonneg (sq_nonneg _) (energy_nonneg f)
 
 end Defs
-
-/-- **F1.** The minimal rescaled critical energy `a_d`: the infimum of `scaledEnergy` over
-admissible windows (Mathlib's `iInf` on `ℝ`). -/
-def aMin (d : ℕ) [NeZero d] : ℝ :=
-  ⨅ f : {f : ZMod (d * d) → ℂ // Admissible (d := d) f}, scaledEnergy f.1
 
 /-- The values of the rescaled energy on admissible windows are bounded below by `0`. -/
 theorem bddBelow_scaledEnergy (d : ℕ) [NeZero d] :

@@ -34,15 +34,6 @@ namespace BLT
 
 variable {d : ℕ} [NeZero d]
 
-/-- The Zak index map `(b, r) ↦ b d + r` as an equivalence `ZMod d × ZMod d ≃ ZMod (d * d)`. -/
-def zakEquiv (d : ℕ) [NeZero d] : ZMod d × ZMod d ≃ ZMod (d * d) :=
-  Equiv.ofBijective (zakIndex d) zakIndex_bijective
-
-/-- **H1.** The inverse finite Zak transform. -/
-def zakInv (G : ZMod d → ZMod d → ℂ) (j : ZMod (d * d)) : ℂ :=
-  ((Real.sqrt (d : ℝ) : ℝ) : ℂ)⁻¹ *
-    ∑ x : ZMod d, ZMod.stdAddChar (((zakEquiv d).symm j).1 * x) * G (-x) ((zakEquiv d).symm j).2
-
 theorem zakInv_zakIndex (G : ZMod d → ZMod d → ℂ) (b r : ZMod d) :
     zakInv G (zakIndex d (b, r)) =
       ((Real.sqrt (d : ℝ) : ℝ) : ℂ)⁻¹ * ∑ x : ZMod d, ZMod.stdAddChar (b * x) * G (-x) r := by
@@ -77,9 +68,6 @@ theorem zak_zakInv (G : ZMod d → ZMod d → ℂ) (q r : ZMod d) : zak (zakInv 
         rw [hinv]
     _ = G q r := by
         rw [neg_neg, ← mul_assoc, ← mul_assoc, dft_norm_sq (N := d), one_mul]
-
-/-- **H1.** The phase map `ph w = w / |w|` (and `ph 0 = 0`). -/
-def ph (w : ℂ) : ℂ := w / ((‖w‖ : ℝ) : ℂ)
 
 /-- `‖ph w‖ = 1` for `w ≠ 0`. -/
 theorem norm_ph {w : ℂ} (hw : w ≠ 0) : ‖ph w‖ = 1 := by

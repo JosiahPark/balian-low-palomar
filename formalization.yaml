@@ -1,0 +1,218 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: v0.4
+
+project:
+  name: "Finite Balian–Low asymptotics for Gabor windows: the Zak formulation and the sharp upper bound along odd d"
+  description: >-
+    Partial formalization of J. Park's note on the finite Balian–Low problem
+    for critical orthonormal Gabor systems on C^N, N = d². For the difference
+    energy E_N(f) = ‖(I − T)f‖² + ‖(I − T)Ff‖² and the minimum a_d of d² E_N
+    over windows whose d² Gabor translates and modulations are orthonormal, it
+    proves the finite Zak formulation (the criterion |Zf| = 1/d, the inverse
+    finite Zak transform, and the energy identity d² E_N(f) = A_d(ζ) for the
+    twisted continuation ζ of d·Zf, both seams included); that the plaquette
+    integers of a twisted unit array sum to one (L4); that the ground vector
+    of G_N is strictly positive and unique up to sign among real unit vectors;
+    that the Zak transform of the Gaussian has, in the unit square, exactly
+    one zero, at (1/2, 1/2), which is simple and conformal (Appendix A.3,
+    (A10)); and Proposition 3.1 along odd d, that the Zak energy of the
+    Gaussian phase array is 2π log d + O(1). The last gives the upper bound of
+    Theorem 1.1 along odd d: a_d ≤ 2π log d + C for all large odd d. The lower
+    bound of Theorem 4.1, the transfer to the finite-Hermite window, and hence
+    Theorem 1.1 itself (a_d / log d → 2π and the relative optimality of the
+    finite-Hermite window) are not proved.
+  authors:
+    - Josiah Park
+  responsible_maintainers:
+    - Josiah Park
+  license: CC0-1.0
+
+classification:
+  arxiv: [math.CA, math.FA]
+  msc2020: [42C15, 42A38, 65T50, 82B20]
+
+sources:
+  - title: Relative asymptotic optimality of finite Hermite Gabor windows
+    authors: [Josiah Park]
+    id: https://github.com/JosiahPark/balian-low-asymptotics-hermitian-optimality/blob/0de9ac0d4f761d0b1c32733a52f98f5d258458ff/relative_asymptotic_optimality.pdf
+    type: paper
+    location: >-
+      §1 (the ground vector); §2 (the Zak formulation); §3.1 with (U1) and
+      Appendix A.3 with (A10) (the Zak transform of the Gaussian and its zero);
+      Proposition 3.1, (U4); (L3)–(L4); the upper bound of Theorem 1.1
+    relationship: formalizes
+    author_endorsement: participated
+    note: >-
+      The note (dated 25 September 2026) is included at
+      paper/relative_asymptotic_optimality.pdf. Its MSC 2020 codes are the ones
+      recorded above. Only the results listed under alignment are formalized;
+      Theorem 1.1 and Theorem 4.1 of the note are not.
+
+related_formalizations:
+  - id: https://github.com/JosiahPark/balian-low-asymptotics-hermitian-optimality/tree/0de9ac0d4f761d0b1c32733a52f98f5d258458ff
+    relationship: builds-on
+    note: >-
+      The proof library BLTAudit/ is the Lean project of this repository's
+      development repository at the pinned commit, ported to Lean's module
+      system (module headers, public imports and exposed sections only; no
+      statement or proof changed), with the definitions used by the selected
+      statements gathered unchanged into BLTAudit/Defs.lean so that
+      Challenge.lean can repeat them in a single file. Its ROADMAP.md records
+      the development item by item, including the items toward Theorem 1.1
+      that are still open.
+  - id: https://github.com/leanprover-community/mathlib4/tree/56a005855ea17e0b0958f73ec801ae140b0a1679
+    relationship: builds-on
+    note: >-
+      Mathlib supplies real and complex analysis (including the Jacobi theta
+      function), finite Fourier analysis on ZMod, measure and integration
+      theory, linear algebra and proof automation. The Challenge file imports
+      only this canonical Mathlib dependency.
+
+status:
+  scope: >-
+    comparator.json selects eighteen declarations re-exported by Solution.lean,
+    covering the results listed in alignment below; one of them,
+    zakIndex_bijective, is a supporting statement that a Challenge definition
+    uses. Solution checks their transitive axiom closures at compilation. The
+    library has no sorry, admit, native_decide or added axiom; the only sorry
+    occurrences are the eighteen intentional placeholders of Challenge.lean.
+    The library also derives Theorem 1.1 along odd d from two named hypotheses
+    (the oscillator approximation (A9) and Theorem 4.1 for twisted arrays);
+    that conditional statement is not a registered claim, and neither
+    hypothesis is proved.
+  sorry_count: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+
+automation:
+  methods:
+    - method: agent
+      framework: Claude Code (cloud sessions and an hourly scheduled formalization task)
+      tool_setup: >-
+        AI-assisted Lean proof development, one roadmap item per run, each
+        checked by lake build and an axiom audit in GitHub Actions before it
+        was marked done, as recorded in the development repository's ROADMAP.md
+        and commit history. The Palomar packaging (module-system port,
+        Challenge transcription, Solution, metadata) was produced the same way
+        by the script tools/sync_from_dev.py and checked with lake comparator
+        in GitHub Actions.
+  spend_usd: not tracked
+  notes: >-
+    Josiah Park is the sole human author and responsible maintainer. AI systems
+    are tools rather than authors. The note itself acknowledges that OpenAI
+    Astra assisted with its proof search, verification and preparation. No
+    independent human peer review is claimed.
+
+fidelity:
+  divergences: >-
+    Only part of the note is formalized: Theorem 4.1 (the lower bound), the
+    transfer (U14) to the finite-Hermite window and Theorem 1.1 are not proved.
+    The two asymptotic statements (Proposition 3.1 and the upper bound of
+    Theorem 1.1) are for odd d from an unspecified starting dimension, with
+    constants that are not explicit. a_d is an infimum in the reals over
+    admissible windows; the family is shown nonempty, but that the infimum is
+    attained is not formalized. Admissibility is orthonormality of the d² Gabor
+    vectors; that they then form a basis is proved in the library but is not a
+    registered claim. Sums over the d × d square run over naturals below d,
+    with the seams reached through the gluing rules, where the note sums over
+    residues modulo d. The Gaussian phase array is indexed by Zak coordinates
+    (q, r), the note's grid indices being m = r, n = −q, so the note's E_h(U)
+    of (U3) appears as the Zak energy of the twisted continuation of that
+    array. The ground vector is compared with real unit vectors only. The
+    simple conformal zero (A10) is stated with one-variable derivatives at
+    (1/2, 1/2); the note's bound |F| ≥ c|z − z₀| on the unit square is not a
+    registered claim. Novelty has not been independently established.
+
+review:
+  status: agent-reviewed
+  reviewers: [Claude Code]
+  notes: >-
+    The selected statement transcription was checked mechanically with lake
+    comparator (Lean and nanoda kernels) against the proof library. This is not
+    independent human mathematical review or Palomar acceptance. Run the pinned
+    Palomar preflight on the exact public commit before intake.
+
+alignment:
+  namespace: BLT
+  statements:
+    - source: §2, the critical Gabor criterion
+      lean: BLT.ip_gabor_orthonormal_iff_zak_norm
+      module: BLTAudit.ZakCriterionConverse
+      status: proved; selected for Comparator
+    - source: §2, the inverse finite Zak transform
+      lean: BLT.zak_zakInv
+      module: BLTAudit.ZakInverse
+      status: proved; selected for Comparator
+    - source: §2, admissible windows from unit-modulus arrays
+      lean: BLT.zakInv_admissible
+      module: BLTAudit.ZakInverse
+      status: proved; selected for Comparator
+    - source: §2, the index map (b, r) ↦ bd + r is a bijection (supporting statement)
+      lean: BLT.zakIndex_bijective
+      module: BLTAudit.Defs
+      status: proved; selected for Comparator because the definition of zakEquiv uses it
+    - source: §2, the Zak energy identity
+      lean: BLT.zak_energy_identity_of_isTwisted
+      module: BLTAudit.ZakEnergyIdentity
+      status: proved; selected for Comparator
+    - source: §4.1, (L4), total charge one
+      lean: BLT.total_charge_one
+      module: BLTAudit.TotalCharge
+      status: proved; selected for Comparator
+    - source: §1, the simple strictly positive ground vector
+      lean: BLT.ground_state
+      module: BLTAudit.GroundState
+      status: proved for real vectors; selected for Comparator
+    - source: §3.1, convergence of the series defining the Zak transform of the Gaussian
+      lean: BLT.summable_gaussZak_term
+      module: BLTAudit.ZakTheta
+      status: proved; selected for Comparator
+    - source: (U1), first gluing law
+      lean: BLT.gaussZak_add_one_left
+      module: BLTAudit.ZakGluing
+      status: proved; selected for Comparator
+    - source: (U1), second gluing law
+      lean: BLT.gaussZak_add_one_right
+      module: BLTAudit.ZakGluing
+      status: proved; selected for Comparator
+    - source: Appendix A.3, the zero at (1/2, 1/2)
+      lean: BLT.gaussZak_half_half
+      module: BLTAudit.ZakZero
+      status: proved; selected for Comparator
+    - source: (A10), conformality at the zero
+      lean: BLT.deriv_gaussZak_snd_zero
+      module: BLTAudit.ZakConformal
+      status: proved; selected for Comparator
+    - source: (A10), the zero is simple
+      lean: BLT.deriv_gaussZak_fst_zero_ne_zero
+      module: BLTAudit.ZakDerivNonzero
+      status: proved; selected for Comparator
+    - source: Appendix A.3, uniqueness of the zero in the unit square
+      lean: BLT.gaussZeroUnique
+      module: BLTAudit.GaussZeroUniqueProof
+      status: proved; selected for Comparator
+    - source: §3.1, admissibility of the Gaussian trial window for odd d
+      lean: BLT.gaussCand_admissible_odd
+      module: BLTAudit.DischargeHZ
+      status: proved; selected for Comparator
+    - source: §3.1, (U3), the energy of the Gaussian trial window as a Zak energy
+      lean: BLT.gaussCand_scaledEnergy_eq
+      module: BLTAudit.GaussVortexZak
+      status: proved; selected for Comparator
+    - source: Proposition 3.1, (U4)
+      lean: BLT.vortex2_uncond
+      module: BLTAudit.DischargeHZ
+      status: proved for large odd d; selected for Comparator
+    - source: Theorem 1.1, the upper bound
+      lean: BLT.aMin_le_odd_uncond
+      module: BLTAudit.DischargeHZ
+      status: proved for large odd d; selected for Comparator
+    - source: Theorem 4.1
+      lean: none
+      status: not proved
+    - source: Theorem 1.1
+      lean: none
+      status: not proved; only its upper bound along odd d is
+
+acknowledgements: >-
+  Lean and Mathlib contributors. Dependency licenses remain their own; this
+  repository is released under CC0 1.0.

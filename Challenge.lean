@@ -41,10 +41,11 @@ with both seams reached through the gluing rules of `IsTwisted`; there is no fac
 Gaussian phase array is indexed by Zak coordinates `(q, r)`; the note's grid indices are `m = r`,
 `n = −q`. Constants `C`, `C₁` and the starting dimension `D` are not explicit.
 
-The definitions and statements below are verbatim copies of the library's, in dependency order,
-each under the `open` and `variable` lines of its source file. Some docstrings are rewritten for a
-reader who has not seen the development repository. `zakIndex_bijective` is a supporting statement
-that the definition of `zakEquiv` uses. This file imports only Mathlib, never the proof library.
+The definitions below are verbatim copies of `BLTAudit/Defs.lean`, in the same order, and the
+statements are verbatim copies of the library's, each under the `open` and `variable` lines of its
+source file. Some docstrings are rewritten for a reader who has not seen the development
+repository. `zakIndex_bijective` is a supporting statement that the definition of `zakEquiv` uses.
+This file imports only Mathlib, never the proof library.
 The `sorry` proofs are intentional Challenge placeholders; `Solution.lean` re-exports the actual
 proofs, and Comparator checks their statements and axiom closures.
 -/
@@ -145,7 +146,7 @@ def zakEnergy (d : ℕ) (ζ : ℤ × ℤ → ℂ) : ℝ :=
 def gauss (x : ℝ) : ℝ := (2 : ℝ) ^ ((1 : ℝ) / 4) * Real.exp (-Real.pi * x ^ 2)
 
 /-- The Zak transform of the Gaussian, `F(x, y) = ∑_{r ∈ ℤ} φ(x - r) e^{2πiry}`, as a `tsum`
-(summable by `summable_gaussZak_term` below). -/
+(summable by `summable_gaussZak_term`). -/
 def gaussZak (x y : ℝ) : ℂ :=
   ∑' r : ℤ, ((gauss (x - (r : ℝ)) : ℝ) : ℂ) *
     Complex.exp (2 * Real.pi * Complex.I * (r : ℂ) * (y : ℂ))
@@ -172,7 +173,7 @@ section
 
 /-- The minimal rescaled critical energy `a_d`: the infimum of `scaledEnergy` over admissible
 windows. This is Mathlib's `iInf` on `ℝ`, which is `0` for an empty family; by `zakInv_admissible`
-below the family is nonempty for every `d ≥ 1`. -/
+the family is nonempty for every `d ≥ 1`. -/
 def aMin (d : ℕ) [NeZero d] : ℝ :=
   ⨅ f : {f : ZMod (d * d) → ℂ // Admissible (d := d) f}, scaledEnergy f.1
 
@@ -191,36 +192,9 @@ def plaquetteCharge (d : ℕ) (ζ : ℤ × ℤ → ℂ) (q r : ℤ) : ℤ :=
 end
 
 section
--- from BLTAudit/FiniteZakUnitary.lean
-open Finset Complex
-open scoped Real
-variable {d : ℕ} [NeZero d]
-
-/-- The index map `(b, r) ↦ b d + r` of the Zak transform. -/
-def zakIndex (d : ℕ) (p : ZMod d × ZMod d) : ZMod (d * d) :=
-  ((p.1.val * d + p.2.val : ℕ) : ZMod (d * d))
-
-/-- The index map `(b, r) ↦ b d + r` is a bijection from `ZMod d × ZMod d` to `ZMod (d * d)`.
-A supporting statement: the definition of `zakEquiv` uses it. -/
-theorem zakIndex_bijective : Function.Bijective (zakIndex d) := by
-  sorry
-
-end
-
-section
 -- from BLTAudit/ZakInverse.lean
 open scoped Real
 variable {d : ℕ} [NeZero d]
-
-/-- The Zak index map `(b, r) ↦ b d + r` as an equivalence `ZMod d × ZMod d ≃ ZMod (d * d)`. -/
-def zakEquiv (d : ℕ) [NeZero d] : ZMod d × ZMod d ≃ ZMod (d * d) :=
-  Equiv.ofBijective (zakIndex d) zakIndex_bijective
-
-/-- The inverse finite Zak transform,
-`(Z⁻¹ G)(b d + r) = d^{-1/2} ∑_x e^{2πi b x / d} G(-x, r)` (see `zak_zakInv` below). -/
-def zakInv (G : ZMod d → ZMod d → ℂ) (j : ZMod (d * d)) : ℂ :=
-  ((Real.sqrt (d : ℝ) : ℝ) : ℂ)⁻¹ *
-    ∑ x : ZMod d, ZMod.stdAddChar (((zakEquiv d).symm j).1 * x) * G (-x) ((zakEquiv d).symm j).2
 
 /-- The phase map `ph w = w / |w|` (and `ph 0 = 0`). -/
 def ph (w : ℂ) : ℂ := w / ((‖w‖ : ℝ) : ℂ)
@@ -254,10 +228,6 @@ variable (d : ℕ) [NeZero d]
 def gaussPhase (q r : ZMod d) : ℂ :=
   ph (gaussZak ((r.val : ℝ) / (d : ℝ)) (((-q).val : ℝ) / (d : ℝ)))
 
-/-- The Gaussian trial window `Z⁻¹ (d⁻¹ U)`, the window whose Zak transform is `d⁻¹` times the
-Gaussian phase. -/
-def gaussCand : ZMod (d * d) → ℂ := zakInv (fun q r => (d : ℂ)⁻¹ * gaussPhase d q r)
-
 end
 
 section
@@ -266,9 +236,54 @@ open scoped Real
 variable {d : ℕ} [NeZero d]
 
 /-- The uniqueness statement for the zero of the Gaussian Zak transform in `[0,1)²` (Appendix A.3):
-every zero is `(1/2, 1/2)`. It is proved as `gaussZeroUnique` below. -/
+every zero is `(1/2, 1/2)`. It is proved as `gaussZeroUnique`. -/
 def GaussZeroUnique : Prop :=
   ∀ x y : ℝ, 0 ≤ x → x < 1 → 0 ≤ y → y < 1 → gaussZak x y = 0 → x = 1 / 2 ∧ y = 1 / 2
+
+end
+
+section
+-- from BLTAudit/FiniteZakUnitary.lean
+open Finset Complex
+open scoped Real
+variable {d : ℕ} [NeZero d]
+
+/-- The index map `(b, r) ↦ b d + r` of the Zak transform. -/
+def zakIndex (d : ℕ) (p : ZMod d × ZMod d) : ZMod (d * d) :=
+  ((p.1.val * d + p.2.val : ℕ) : ZMod (d * d))
+
+/-- The index map `(b, r) ↦ b d + r` is a bijection from `ZMod d × ZMod d` to `ZMod (d * d)`.
+A supporting statement: the definition of `zakEquiv` uses it. -/
+theorem zakIndex_bijective : Function.Bijective (zakIndex d) := by
+  sorry
+
+end
+
+section
+-- from BLTAudit/ZakInverse.lean
+open scoped Real
+variable {d : ℕ} [NeZero d]
+
+/-- The Zak index map `(b, r) ↦ b d + r` as an equivalence `ZMod d × ZMod d ≃ ZMod (d * d)`. -/
+def zakEquiv (d : ℕ) [NeZero d] : ZMod d × ZMod d ≃ ZMod (d * d) :=
+  Equiv.ofBijective (zakIndex d) zakIndex_bijective
+
+/-- The inverse finite Zak transform,
+`(Z⁻¹ G)(b d + r) = d^{-1/2} ∑_x e^{2πi b x / d} G(-x, r)` (see `zak_zakInv`). -/
+def zakInv (G : ZMod d → ZMod d → ℂ) (j : ZMod (d * d)) : ℂ :=
+  ((Real.sqrt (d : ℝ) : ℝ) : ℂ)⁻¹ *
+    ∑ x : ZMod d, ZMod.stdAddChar (((zakEquiv d).symm j).1 * x) * G (-x) ((zakEquiv d).symm j).2
+
+end
+
+section
+-- from BLTAudit/Candidates.lean
+open scoped Real
+variable (d : ℕ) [NeZero d]
+
+/-- The Gaussian trial window `Z⁻¹ (d⁻¹ U)`, the window whose Zak transform is `d⁻¹` times the
+Gaussian phase. -/
+def gaussCand : ZMod (d * d) → ℂ := zakInv (fun q r => (d : ℂ)⁻¹ * gaussPhase d q r)
 
 end
 

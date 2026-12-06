@@ -51,13 +51,6 @@ def groundC : ZMod (d * d) → ℂ := fun j => (groundR d j : ℂ)
 /-- **H2.** The finite-Hermite candidate `f_d = Z⁻¹ (d⁻¹ ph (Z g_d))`. -/
 def hermiteCand : ZMod (d * d) → ℂ := zakInv (fun q r => (d : ℂ)⁻¹ * ph (zak (groundC d) q r))
 
-/-- **H2.** The Gaussian phase `U` on the `d × d` grid, in Zak coordinates `(q, r)`. -/
-def gaussPhase (q r : ZMod d) : ℂ :=
-  ph (gaussZak ((r.val : ℝ) / (d : ℝ)) (((-q).val : ℝ) / (d : ℝ)))
-
-/-- **H2.** The Gaussian trial window `Z⁻¹ (d⁻¹ U)`. -/
-def gaussCand : ZMod (d * d) → ℂ := zakInv (fun q r => (d : ℂ)⁻¹ * gaussPhase d q r)
-
 end Defs
 
 /-- The finite-Hermite candidates as one family over `ℕ` (`0` at `d = 0`). -/
@@ -88,11 +81,6 @@ theorem groundR_min (u : ZMod (d * d) → ℝ) (hu : ∑ j, u j ^ 2 = 1) :
 theorem hermiteCand_admissible (h : ∀ q r : ZMod d, zak (groundC d) q r ≠ 0) :
     Admissible (hermiteCand d) :=
   zakInv_admissible (fun q r => ph (zak (groundC d) q r)) fun q r => norm_ph (h q r)
-
-/-- The uniqueness statement for the Gaussian Zak zero in `[0,1)²` (Appendix A.3). Used only as a
-hypothesis. -/
-def GaussZeroUnique : Prop :=
-  ∀ x y : ℝ, 0 ≤ x → x < 1 → 0 ≤ y → y < 1 → gaussZak x y = 0 → x = 1 / 2 ∧ y = 1 / 2
 
 theorem val_div_lt_one (a : ZMod d) : (a.val : ℝ) / (d : ℝ) < 1 := by
   have hd : (0 : ℝ) < (d : ℝ) := Nat.cast_pos.mpr (Nat.pos_of_ne_zero (NeZero.ne d))

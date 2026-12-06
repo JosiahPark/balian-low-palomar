@@ -5,21 +5,34 @@
 
 The development repository (github.com/JosiahPark/balian-low-asymptotics-hermitian-optimality) holds
 the Lean library `BLTAudit/` as ordinary Lean files. Palomar requires every `.lean` file to use Lean's
-module system. This script
+module system, and Comparator requires every definition that a selected statement uses to be
+identical in `Challenge.lean` and in the library. This script
 
 1. ports the library: each file gets a `module` header, `public import` in place of `import`, and
-   `@[expose] public section` before its first line of text. No statement or proof is changed;
-2. copies the note (PDF), the Lake manifest and the toolchain file;
-3. writes `Challenge.lean`, `Solution.lean` and `comparator.json` from the selection in
-   `tools/selection.json`. Every definition and statement of `Challenge.lean` is copied verbatim
-   from the library, under the `open` and `variable` lines of its source file, with the proofs of
-   the statements replaced by `sorry`. A docstring listed under `docs` in the selection replaces
-   the library's docstring (the Lean text after it is not touched);
-4. writes the commit of the development repository to `DEV_COMMIT`.
+   `@[expose] public section` before its first line of text;
+2. gathers the definitions that the selected statements use into `BLTAudit/Defs.lean`, removes them
+   from the files they came from, and makes `BLTAudit/Basic.lean` import `BLTAudit.Defs`. The text
+   of each definition is unchanged. Why one file: Lean turns a proof inside a definition (such as
+   the instance `Nat.AtLeastTwo 2` behind a real numeral `2`) into an auxiliary theorem named after
+   the first declaration of the file that needed it, and reuses it for later declarations of the
+   same file. The definitions of `Challenge.lean` therefore match the library's only if both files
+   list the same definitions in the same order;
+3. copies the note (PDF), the Lake manifest and the toolchain file;
+4. writes `Challenge.lean`, `Solution.lean` and `comparator.json` from `tools/selection.json`.
+   Every definition and statement of `Challenge.lean` is copied from the library, under the `open`
+   and `variable` lines of its source file, with the proofs of the statements replaced by `sorry`.
+   A docstring listed under `docs` in the selection replaces the library's docstring, in
+   `Challenge.lean` and in `BLTAudit/Defs.lean` alike (the Lean text after it is not touched);
+5. writes the commit of the development repository to `DEV_COMMIT`.
 
-It does not edit `README.md` or `formalization.yaml`; update the commit named there by hand
-(the script prints the places). It fails if a selected declaration is missing, so a rename in
-the development repository is caught here and not by Comparator.
+No statement or proof is changed. The script does not edit `README.md` or `formalization.yaml`;
+update the commit named there by hand. It fails if a selected declaration is missing, so a rename
+in the development repository is caught here and not by Comparator.
+
+In `tools/selection.json`, the part marked `"defs": true` is the content of `BLTAudit/Defs.lean`,
+in order. Names under `library_only` in a group (lemmas that a proof in that part needs) go to
+`BLTAudit/Defs.lean` but not to `Challenge.lean`. A theorem in that part must be a selected
+statement, because a definition uses it.
 """
 from __future__ import annotations
 
@@ -28,10 +41,12 @@ import re
 import shutil
 import subprocess
 import sys
+from dataclasses import dataclass
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 LIB = "BLTAudit"
+DEFS = "Defs"
 PAPER = "relative_asymptotic_optimality.pdf"
 
 DECL = re.compile(
@@ -75,7 +90,8 @@ Lean 4 + Mathlib companion to J. Park, "Relative asymptotic optimality of finite
 windows" (25 Sep 2026; `paper/relative_asymptotic_optimality.pdf` in this repository).
 
 Every file under `BLTAudit/` is built automatically (lakefile globs `BLTAudit.+`), so this root
-file imports nothing beyond Mathlib. Shared definitions are in `BLTAudit/Basic.lean`.
+file imports nothing beyond Mathlib. The definitions that the registered statements use are in
+`BLTAudit/Defs.lean`; the other shared definitions are in `BLTAudit/Basic.lean`.
 
 This is the Palomar edition: the library of the development repository
 (github.com/JosiahPark/balian-low-asymptotics-hermitian-optimality) ported to Lean's module system.
@@ -87,9 +103,24 @@ Nothing in this library proves Theorem 1.1 (relative asymptotic optimality) or T
 -/
 """
 
+DEFS_HEADER = """# Definitions used by the statements selected for Palomar
+
+The definitions that the statements of `Challenge.lean` use, gathered from the files named in the
+comments below, each under the `open` and `variable` lines of its source file. `Challenge.lean`
+repeats them in the same order. The Lean text of every definition is that of the development
+repository; some docstrings are rewritten. `zakIndex_bijective`, with the two lemmas its proof
+uses, is here because the definition of `zakEquiv` needs it.
+
+Keep the order: Lean names the proofs inside a definition after the first declaration of the file
+that needed them, so the order decides those names, and Comparator compares them.
+
+Nothing here proves Theorem 1.1 or Theorem 4.1 of the note."""
+
 
 def port_library(dev: Path) -> int:
     src, dst = dev / LIB, ROOT / LIB
+    if (src / f"{DEFS}.lean").exists():
+        raise SystemExit(f"the development repository now has {LIB}/{DEFS}.lean; rename DEFS here")
     if dst.exists():
         shutil.rmtree(dst)
     dst.mkdir()
@@ -193,67 +224,113 @@ def statement_of(text: str, name: str) -> str:
     raise SystemExit(f"{name}: no top-level := found")
 
 
-# --------------------------------------------------------------------------- Challenge
+# --------------------------------------------------------------------------- selection
 
 
-def build_challenge(dev: Path, sel: dict) -> tuple[str, list[str], list[str]]:
+@dataclass
+class Entry:
+    file: str
+    name: str
+    kind: str
+    ctx: list[str]
+    text: str  # as in the development repository
+    library_only: bool
+    in_defs: bool
+
+    @property
+    def is_theorem(self) -> bool:
+        return self.kind in ("theorem", "lemma")
+
+
+def resolve(dev: Path, sel: dict) -> list[tuple[dict, list[Entry]]]:
     cache: dict[str, dict] = {}
-    blocks: list[tuple[str, list[str], list[str]]] = []  # (file, context, texts)
-    theorems: list[str] = []
-    modules: list[str] = []
-
-    def add(group: dict) -> None:
-        fname = group["file"]
-        if fname not in cache:
-            cache[fname] = scan(dev / LIB / fname)
-        for name in group["names"]:
-            if name not in cache[fname]:
-                raise SystemExit(f"{LIB}/{fname}: declaration {name} not found")
-            kind, ctx, text = cache[fname][name]
-            if name in sel.get("docs", {}):
-                text = re.sub(r"\A/--.*?-/\n", "", text, flags=re.S)
-                text = f"/-- {sel['docs'][name]} -/\n{text}"
-            if kind in ("theorem", "lemma"):
-                text = statement_of(text, name) + " := by\n  sorry"
-                theorems.append(f"{sel['namespace']}.{name}")
-                mod = f"{LIB}.{fname[:-5]}"
-                if mod not in modules:
-                    modules.append(mod)
-            if blocks and blocks[-1][0] == fname and blocks[-1][1] == ctx:
-                blocks[-1][2].append(text)
-            else:
-                blocks.append((fname, ctx, [text]))
-
-    def flush() -> str:
-        parts = []
-        for fname, ctx, texts in blocks:
-            head = ["section", f"-- from {LIB}/{fname}"] + ctx
-            parts.append("\n".join(head) + "\n\n" + "\n\n".join(texts) + "\n\nend")
-        blocks.clear()
-        return "\n\n".join(parts)
-
-    out = [
-        "module",
-        "",
-        "public import Mathlib",
-        "",
-        "@[expose] public section",
-        "",
-        "/-!",
-        (ROOT / "tools" / "challenge_header.md").read_text(encoding="utf-8").rstrip(),
-        "-/",
-        "",
-        "noncomputable section",
-        "",
-        f"namespace {sel['namespace']}",
-    ]
+    seen: set[str] = set()
+    parts = []
     for part in sel["parts"]:
-        out += ["", f"/-! ## {part['title']} -/", ""]
+        entries = []
         for group in part["groups"]:
-            add(group)
-        out.append(flush())
-    out += ["", f"end {sel['namespace']}", "", "end", ""]
-    return "\n".join(out), theorems, modules
+            fname = group["file"]
+            if fname not in cache:
+                cache[fname] = scan(dev / LIB / fname)
+            only = set(group.get("library_only", []))
+            if only and not part.get("defs"):
+                raise SystemExit(f"{fname}: library_only is for the definitions part")
+            for name in group["names"]:
+                if name not in cache[fname]:
+                    raise SystemExit(f"{LIB}/{fname}: declaration {name} not found")
+                if name in seen:
+                    raise SystemExit(f"{name} is selected twice")
+                seen.add(name)
+                kind, ctx, text = cache[fname][name]
+                entries.append(
+                    Entry(fname, name, kind, ctx, text, name in only, bool(part.get("defs")))
+                )
+        parts.append((part, entries))
+    if sum(1 for part, _ in parts if part.get("defs")) != 1:
+        raise SystemExit('exactly one part of the selection must be marked "defs": true')
+    return parts
+
+
+def render(entries: list[Entry], docs: dict[str, str], challenge: bool) -> str:
+    blocks: list[tuple[str, list[str], list[str]]] = []
+    for e in entries:
+        if challenge and e.library_only:
+            continue
+        text = e.text
+        if e.name in docs:
+            text = re.sub(r"\A/--.*?-/\n", "", text, flags=re.S)
+            text = f"/-- {docs[e.name]} -/\n{text}"
+        if challenge and e.is_theorem:
+            text = statement_of(text, e.name) + " := by\n  sorry"
+        if blocks and blocks[-1][0] == e.file and blocks[-1][1] == e.ctx:
+            blocks[-1][2].append(text)
+        else:
+            blocks.append((e.file, e.ctx, [text]))
+    parts = []
+    for fname, ctx, texts in blocks:
+        head = ["section", f"-- from {LIB}/{fname}"] + ctx
+        parts.append("\n".join(head) + "\n\n" + "\n\n".join(texts) + "\n\nend")
+    return "\n\n".join(parts)
+
+
+def module_file(doc: str, body: list[str], namespace: str) -> str:
+    out = ["module", "", "public import Mathlib", "", "@[expose] public section", ""]
+    out += ["/-!", doc.rstrip(), "-/", "", "noncomputable section", "", f"namespace {namespace}"]
+    out += body
+    out += ["", f"end {namespace}", "", "end", ""]
+    return "\n".join(out)
+
+
+def build_defs(parts, sel: dict) -> str:
+    (entries,) = [entries for part, entries in parts if part.get("defs")]
+    body = ["", render(entries, sel.get("docs", {}), False)]
+    return module_file(DEFS_HEADER, body, sel["namespace"])
+
+
+def build_challenge(parts, sel: dict) -> str:
+    body = []
+    for part, entries in parts:
+        body += ["", f"/-! ## {part['title']} -/", "", render(entries, sel.get("docs", {}), True)]
+    header = (ROOT / "tools" / "challenge_header.md").read_text(encoding="utf-8")
+    return module_file(header, body, sel["namespace"])
+
+
+def move_to_defs(parts) -> None:
+    """Remove the gathered declarations from the ported files they came from."""
+    (entries,) = [entries for part, entries in parts if part.get("defs")]
+    for e in entries:
+        path = ROOT / LIB / e.file
+        text = path.read_text(encoding="utf-8")
+        if text.count(e.text + "\n") != 1:
+            raise SystemExit(f"{LIB}/{e.file}: cannot find the text of {e.name} exactly once")
+        text = text.replace(e.text + "\n", "", 1)
+        path.write_text(re.sub(r"\n{3,}", "\n\n", text), encoding="utf-8")
+    basic = ROOT / LIB / "Basic.lean"
+    text = basic.read_text(encoding="utf-8")
+    old = "public import Mathlib\n"
+    if text.count(old) != 1:
+        raise SystemExit(f"{LIB}/Basic.lean: expected one `public import Mathlib`")
+    basic.write_text(text.replace(old, old + f"public import {LIB}.{DEFS}\n"), encoding="utf-8")
 
 
 def build_solution(theorems: list[str], modules: list[str]) -> str:
@@ -296,19 +373,32 @@ def main() -> None:
         ["git", "-C", str(dev), "rev-parse", "HEAD"], capture_output=True, text=True, check=True
     ).stdout.strip()
 
+    sel = json.loads((ROOT / "tools" / "selection.json").read_text(encoding="utf-8"))
+    parts = resolve(dev, sel)
+
     n = port_library(dev)
+    move_to_defs(parts)
+    (ROOT / LIB / f"{DEFS}.lean").write_text(build_defs(parts, sel), encoding="utf-8")
     (ROOT / "paper").mkdir(exist_ok=True)
     shutil.copyfile(dev / PAPER, ROOT / "paper" / PAPER)
     for f in ("lake-manifest.json", "lean-toolchain"):
         shutil.copyfile(dev / f, ROOT / f)
 
-    sel = json.loads((ROOT / "tools" / "selection.json").read_text(encoding="utf-8"))
-    challenge, theorems, modules = build_challenge(dev, sel)
+    challenge = build_challenge(parts, sel)
     lines = challenge.count("\n")
     size = len(challenge.encode("utf-8"))
     if lines > 1000 or size > 100 * 1024:
         raise SystemExit(f"Challenge.lean is over Palomar's limit: {lines} lines, {size} bytes")
     (ROOT / "Challenge.lean").write_text(challenge, encoding="utf-8")
+
+    theorems, modules = [], []
+    for _, entries in parts:
+        for e in entries:
+            if e.is_theorem and not e.library_only:
+                theorems.append(f"{sel['namespace']}.{e.name}")
+                mod = f"{LIB}.{DEFS}" if e.in_defs else f"{LIB}.{e.file[:-5]}"
+                if mod not in modules:
+                    modules.append(mod)
     (ROOT / "Solution.lean").write_text(build_solution(theorems, modules), encoding="utf-8")
     config = {
         "challenge_module": "Challenge",
@@ -321,7 +411,7 @@ def main() -> None:
     (ROOT / "comparator.json").write_text(json.dumps(config, indent=2) + "\n", encoding="utf-8")
     (ROOT / "DEV_COMMIT").write_text(commit + "\n", encoding="utf-8")
 
-    print(f"ported {n} library files from {commit[:12]}")
+    print(f"ported {n} library files from {commit[:12]}; {LIB}/{DEFS}.lean gathers the definitions")
     print(f"Challenge.lean: {lines} lines, {size} bytes, {len(theorems)} statements")
     print("now update the development commit named in README.md and formalization.yaml")
 

@@ -32,35 +32,6 @@ namespace BLT
 
 variable {d : ℕ} [NeZero d]
 
-/-- The index map `(b, r) ↦ b d + r` of the Zak transform. -/
-def zakIndex (d : ℕ) (p : ZMod d × ZMod d) : ZMod (d * d) :=
-  ((p.1.val * d + p.2.val : ℕ) : ZMod (d * d))
-
-theorem zakIndex_lt (b r : ZMod d) : b.val * d + r.val < d * d := by
-  have hb := ZMod.val_lt b
-  have hr := ZMod.val_lt r
-  have : (b.val + 1) * d ≤ d * d := Nat.mul_le_mul_right d hb
-  nlinarith
-
-theorem zakIndex_injective : Function.Injective (zakIndex d) := by
-  rintro ⟨b, r⟩ ⟨b', r'⟩ h
-  simp only [zakIndex, ZMod.natCast_eq_natCast_iff'] at h
-  rw [Nat.mod_eq_of_lt (zakIndex_lt b r), Nat.mod_eq_of_lt (zakIndex_lt b' r')] at h
-  have hr : r.val = r'.val := by
-    have h2 := congrArg (· % d) h
-    simp only [Nat.mul_add_mod', Nat.mod_eq_of_lt (ZMod.val_lt r),
-      Nat.mod_eq_of_lt (ZMod.val_lt r')] at h2
-    exact h2
-  have hb : b.val = b'.val := by
-    rw [hr] at h
-    exact Nat.eq_of_mul_eq_mul_right (Nat.pos_of_ne_zero (NeZero.ne d)) (Nat.add_right_cancel h)
-  simp only [Prod.mk.injEq]
-  exact ⟨ZMod.val_injective d hb, ZMod.val_injective d hr⟩
-
-theorem zakIndex_bijective : Function.Bijective (zakIndex d) := by
-  rw [Fintype.bijective_iff_injective_and_card]
-  exact ⟨zakIndex_injective, by simp [ZMod.card]⟩
-
 /-- For fixed `r`, the Zak transform is the unitary DFT on `ZMod d`. -/
 theorem zak_eq_dftU (f : ZMod (d * d) → ℂ) (q r : ZMod d) :
     zak f q r = dftU (fun b : ZMod d => f (zakIndex d (b, r))) q := by

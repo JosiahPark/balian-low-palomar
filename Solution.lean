@@ -1,6 +1,6 @@
 module
 
-public import BLTAudit.FiniteZakUnitary
+public import BLTAudit.Defs
 public import BLTAudit.ZakCriterionConverse
 public import BLTAudit.ZakInverse
 public import BLTAudit.ZakEnergyIdentity

@@ -34,9 +34,10 @@ with both seams reached through the gluing rules of `IsTwisted`; there is no fac
 Gaussian phase array is indexed by Zak coordinates `(q, r)`; the note's grid indices are `m = r`,
 `n = −q`. Constants `C`, `C₁` and the starting dimension `D` are not explicit.
 
-The definitions and statements below are verbatim copies of the library's, in dependency order,
-each under the `open` and `variable` lines of its source file. Some docstrings are rewritten for a
-reader who has not seen the development repository. `zakIndex_bijective` is a supporting statement
-that the definition of `zakEquiv` uses. This file imports only Mathlib, never the proof library.
+The definitions below are verbatim copies of `BLTAudit/Defs.lean`, in the same order, and the
+statements are verbatim copies of the library's, each under the `open` and `variable` lines of its
+source file. Some docstrings are rewritten for a reader who has not seen the development
+repository. `zakIndex_bijective` is a supporting statement that the definition of `zakEquiv` uses.
+This file imports only Mathlib, never the proof library.
 The `sorry` proofs are intentional Challenge placeholders; `Solution.lean` re-exports the actual
 proofs, and Comparator checks their statements and axiom closures.

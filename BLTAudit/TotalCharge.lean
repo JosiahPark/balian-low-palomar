@@ -40,11 +40,6 @@ open scoped ComplexConjugate
 
 namespace BLT
 
-/-- The plaquette integer of (L3) for the plaquette with lower left corner `(q, r)`. -/
-def plaquetteCharge (d : ℕ) (ζ : ℤ × ℤ → ℂ) (q r : ℤ) : ℤ :=
-  round ((aQ d ζ q r + aR ζ (q + 1) r - aQ d ζ q (r + 1) - aR ζ q r +
-    2 * Real.pi / (d : ℝ) ^ 2) / (2 * Real.pi))
-
 /-- An integer that satisfies the plaquette identity (L3) at `(q, r)` is the plaquette integer. -/
 theorem plaquetteCharge_eq_of_identity {d : ℕ} {ζ : ℤ × ℤ → ℂ} {q r n : ℤ}
     (hn : aQ d ζ q r + aR ζ (q + 1) r - aQ d ζ q (r + 1) - aR ζ q r =

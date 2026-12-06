@@ -33,14 +33,6 @@ namespace BLT
 
 variable {d : ℕ} [NeZero d]
 
-/-- The twist factor `e^{-2πi q k / d}`. -/
-def twistFactor (d : ℕ) (q k : ℤ) : ℂ :=
-  Complex.exp (-2 * Real.pi * Complex.I * (q : ℂ) / (d : ℂ) * (k : ℂ))
-
-/-- **H4.** The twisted continuation of a `d × d` array to `ℤ²`. -/
-def zakExt (d : ℕ) [NeZero d] (u : ZMod d → ZMod d → ℂ) (p : ℤ × ℤ) : ℂ :=
-  twistFactor d p.1 (p.2 / (d : ℤ)) * u (p.1 : ZMod d) (p.2 : ZMod d)
-
 theorem norm_twistFactor (q k : ℤ) : ‖twistFactor d q k‖ = 1 := by
   unfold twistFactor
   have h : -2 * Real.pi * Complex.I * (q : ℂ) / (d : ℂ) * (k : ℂ) =
