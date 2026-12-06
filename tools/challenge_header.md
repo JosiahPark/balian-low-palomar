@@ -1,0 +1,42 @@
+# Finite Balian–Low asymptotics for Gabor windows: selected results
+
+This is the independently auditable statement of record for the results of J. Park, "Relative
+asymptotic optimality of finite Hermite Gabor windows" (25 Sep 2026;
+`paper/relative_asymptotic_optimality.pdf`) selected by `comparator.json`.
+
+Setting (§1). For `N = d²`, vectors of `ℂ^N` are functions `ZMod N → ℂ`. With the translation `T`,
+the modulation `M` and the unitary DFT `F`, the critical difference energy is
+`E_N(f) = ‖(I − T) f‖² + ‖(I − T) F f‖²`. A window `f` is admissible when the `d²` Gabor vectors
+`T^{nd} M^{md} f`, `0 ≤ n, m < d`, are orthonormal, and `a_d` is the infimum of `d² E_N(f)` over
+admissible windows (`aMin d`).
+
+Selected results, all proved with no hypothesis beyond those written in each statement:
+
+* §2, the Zak formulation: the critical Gabor criterion `|Z f| = 1/d`, the inverse finite Zak
+  transform, admissible windows from unit-modulus arrays, and the energy identity
+  `d² E_N(f) = A_d(ζ)` for the twisted continuation `ζ` of `d · Z f`;
+* §4.1, (L4): the plaquette integers of a twisted unit array sum to one;
+* §1: the ground vector of `G_N` among real unit vectors is strictly positive and unique up to sign;
+* §3.1 and Appendix A.3: the Zak transform `F` of the Gaussian obeys the gluing laws (U1), vanishes
+  at `(1/2, 1/2)`, the zero is simple and conformal (A10), and it is the only zero in `[0,1)²`;
+* §3.2, Proposition 3.1 along odd `d`: the Zak energy of the Gaussian phase array is
+  `2π log d + O(1)`; hence the upper bound of Theorem 1.1 along odd `d`,
+  `a_d ≤ 2π log d + C` for large odd `d`.
+
+NOT among the selected results, and not proved in the library: Theorem 4.1 (the lower bound
+`a_d ≥ 2π log d − 7π log log d − C`), the transfer (U14) from the Gaussian phase to the
+finite-Hermite candidate `f_d`, and therefore Theorem 1.1 itself (the limit `a_d / log d → 2π` and
+the relative optimality of `f_d`). Nothing here should be read as a proof of Theorem 1.1.
+
+Conventions. `ZMod.stdAddChar j` is `e^{2πij/N}`, so `dftU` is the unitary DFT with the note's sign.
+Sums over the `d × d` square in `zakEnergy` and in the total charge run over naturals `q, r < d`,
+with both seams reached through the gluing rules of `IsTwisted`; there is no factor `1/2`. The
+Gaussian phase array is indexed by Zak coordinates `(q, r)`; the note's grid indices are `m = r`,
+`n = −q`. Constants `C`, `C₁` and the starting dimension `D` are not explicit.
+
+The definitions and statements below are verbatim copies of the library's, in dependency order,
+each under the `open` and `variable` lines of its source file. Some docstrings are rewritten for a
+reader who has not seen the development repository. `zakIndex_bijective` is a supporting statement
+that the definition of `zakEquiv` uses. This file imports only Mathlib, never the proof library.
+The `sorry` proofs are intentional Challenge placeholders; `Solution.lean` re-exports the actual
+proofs, and Comparator checks their statements and axiom closures.

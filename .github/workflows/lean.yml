@@ -1,0 +1,46 @@
+name: Lean build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      # Installs the pinned Lean toolchain and downloads the prebuilt Mathlib cache.
+      - uses: leanprover/lean-action@v1
+        id: setup
+        timeout-minutes: 20
+        continue-on-error: true
+        with:
+          build: false
+          use-mathlib-cache: true
+
+      - name: Retry Mathlib cache download
+        if: steps.setup.outcome != 'success'
+        timeout-minutes: 15
+        shell: bash
+        run: |
+          export PATH="$HOME/.elan/bin:$PATH"
+          lake exe cache get
+
+      # Builds BLTAudit, Challenge and Solution. Solution fails the build if a selected
+      # result depends on sorry or on an axiom other than propext, Classical.choice, Quot.sound.
+      - name: Build
+        shell: bash
+        run: |
+          export PATH="$HOME/.elan/bin:$PATH"
+          set -o pipefail
+          lake build 2>&1 | tee build.log
+
+      - name: Comparator (Lean and nanoda kernels)
+        shell: bash
+        run: |
+          sudo apt-get install -y bubblewrap
+          export PATH="$HOME/.elan/bin:$(dirname "$(ls -d "$HOME"/.elan/toolchains/*/bin/nanoda_bin | head -1)"):$PATH"
+          lake comparator --config comparator.json

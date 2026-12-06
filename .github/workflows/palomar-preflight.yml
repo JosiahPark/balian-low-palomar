@@ -1,0 +1,31 @@
+name: Palomar full preflight
+
+# This is the complete official mechanical verifier, not registry intake.
+# Run it on the exact commit that will be submitted. A local build is not enough.
+# The repository must be public for the verifier to check it out.
+on:
+  workflow_dispatch:
+    inputs:
+      authorization_relationship:
+        description: Your truthful relationship to the substantive formalization
+        required: true
+        type: choice
+        options:
+          - I am a responsible author or maintainer
+          - I have approval from a responsible author or maintainer
+
+permissions:
+  contents: read
+
+jobs:
+  palomar-preflight:
+    uses: PalomarRegistry/PalomarSubmission/.github/workflows/submission.yml@e54accd4d2753bddebc7a485cad6f6ca73ec6df5
+    with:
+      repository: ${{ github.repository }}
+      commit: ${{ github.sha }}
+      pipeline_commit: e54accd4d2753bddebc7a485cad6f6ca73ec6df5
+      request_id: balianlow001
+      mode: full
+      execution_profile: palomar-standard-v1
+      options: >-
+        {"comparator_config_path":"comparator.json","authorization_relationship":"${{ inputs.authorization_relationship }}"}

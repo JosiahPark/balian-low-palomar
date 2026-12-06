@@ -1,0 +1,216 @@
+{
+  "namespace": "BLT",
+  "parts": [
+    {
+      "title": "Definitions",
+      "groups": [
+        {
+          "file": "Basic.lean",
+          "names": [
+            "transl",
+            "diffOp",
+            "modul",
+            "dftU",
+            "ip",
+            "energy",
+            "zak",
+            "gabor",
+            "IsTwisted",
+            "mag",
+            "aQ",
+            "aR",
+            "zakEnergy",
+            "gauss",
+            "gaussZak"
+          ]
+        },
+        {
+          "file": "Statements.lean",
+          "names": [
+            "Admissible",
+            "scaledEnergy",
+            "aMin"
+          ]
+        },
+        {
+          "file": "TotalCharge.lean",
+          "names": [
+            "plaquetteCharge"
+          ]
+        },
+        {
+          "file": "FiniteZakUnitary.lean",
+          "names": [
+            "zakIndex",
+            "zakIndex_bijective"
+          ]
+        },
+        {
+          "file": "ZakInverse.lean",
+          "names": [
+            "zakEquiv",
+            "zakInv",
+            "ph"
+          ]
+        },
+        {
+          "file": "LowerBoundZak.lean",
+          "names": [
+            "twistFactor",
+            "zakExt"
+          ]
+        },
+        {
+          "file": "Candidates.lean",
+          "names": [
+            "gaussPhase",
+            "gaussCand",
+            "GaussZeroUnique"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The finite Zak formulation (§2)",
+      "groups": [
+        {
+          "file": "ZakCriterionConverse.lean",
+          "names": [
+            "ip_gabor_orthonormal_iff_zak_norm"
+          ]
+        },
+        {
+          "file": "ZakInverse.lean",
+          "names": [
+            "zak_zakInv",
+            "zakInv_admissible"
+          ]
+        },
+        {
+          "file": "ZakEnergyIdentity.lean",
+          "names": [
+            "zak_energy_identity_of_isTwisted"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Total charge one (§4.1)",
+      "groups": [
+        {
+          "file": "TotalCharge.lean",
+          "names": [
+            "total_charge_one"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The ground vector (§1)",
+      "groups": [
+        {
+          "file": "GroundState.lean",
+          "names": [
+            "ground_state"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The Zak transform of the Gaussian (§3.1, Appendix A.3)",
+      "groups": [
+        {
+          "file": "ZakTheta.lean",
+          "names": [
+            "summable_gaussZak_term"
+          ]
+        },
+        {
+          "file": "ZakGluing.lean",
+          "names": [
+            "gaussZak_add_one_left",
+            "gaussZak_add_one_right"
+          ]
+        },
+        {
+          "file": "ZakZero.lean",
+          "names": [
+            "gaussZak_half_half"
+          ]
+        },
+        {
+          "file": "ZakConformal.lean",
+          "names": [
+            "deriv_gaussZak_snd_zero"
+          ]
+        },
+        {
+          "file": "ZakDerivNonzero.lean",
+          "names": [
+            "deriv_gaussZak_fst_zero_ne_zero"
+          ]
+        },
+        {
+          "file": "GaussZeroUniqueProof.lean",
+          "names": [
+            "gaussZeroUnique"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The Gaussian trial window and the upper bound along odd `d` (§3.2, Theorem 1.1)",
+      "groups": [
+        {
+          "file": "DischargeHZ.lean",
+          "names": [
+            "gaussCand_admissible_odd"
+          ]
+        },
+        {
+          "file": "GaussVortexZak.lean",
+          "names": [
+            "gaussCand_scaledEnergy_eq"
+          ]
+        },
+        {
+          "file": "DischargeHZ.lean",
+          "names": [
+            "vortex2_uncond",
+            "aMin_le_odd_uncond"
+          ]
+        }
+      ]
+    }
+  ],
+  "docs": {
+    "gaussZak": "The Zak transform of the Gaussian, `F(x, y) = ∑_{r ∈ ℤ} φ(x - r) e^{2πiry}`, as a `tsum`\n(summable by `summable_gaussZak_term` below).",
+    "Admissible": "A window `f` is admissible when the `d²` Gabor vectors `gabor f n m`, `n m < d`, are\northonormal for `ip`.",
+    "scaledEnergy": "The rescaled critical energy `A_d(f) = d² E_N(f)`, `N = d²`.",
+    "aMin": "The minimal rescaled critical energy `a_d`: the infimum of `scaledEnergy` over admissible\nwindows. This is Mathlib's `iInf` on `ℝ`, which is `0` for an empty family; by `zakInv_admissible`\nbelow the family is nonempty for every `d ≥ 1`.",
+    "zakIndex_bijective": "The index map `(b, r) ↦ b d + r` is a bijection from `ZMod d × ZMod d` to `ZMod (d * d)`.\nA supporting statement: the definition of `zakEquiv` uses it.",
+    "zakInv": "The inverse finite Zak transform,\n`(Z⁻¹ G)(b d + r) = d^{-1/2} ∑_x e^{2πi b x / d} G(-x, r)` (see `zak_zakInv` below).",
+    "ph": "The phase map `ph w = w / |w|` (and `ph 0 = 0`).",
+    "zakExt": "The twisted continuation of a `d × d` array `u` to `ℤ²`:\n`zakExt d u (q, r) = e^{-2πi q ⌊r/d⌋ / d} · u (q mod d) (r mod d)`.",
+    "gaussPhase": "The Gaussian phase `U` of §3.1 on the `d × d` grid, in Zak coordinates:\n`gaussPhase d q r = ph (F (r / d, (-q) / d))` with `F = gaussZak` (the note's `U_{m,n}` with\n`m = r`, `n = -q`).",
+    "gaussCand": "The Gaussian trial window `Z⁻¹ (d⁻¹ U)`, the window whose Zak transform is `d⁻¹` times the\nGaussian phase.",
+    "GaussZeroUnique": "The uniqueness statement for the zero of the Gaussian Zak transform in `[0,1)²` (Appendix A.3):\nevery zero is `(1/2, 1/2)`. It is proved as `gaussZeroUnique` below.",
+    "ip_gabor_orthonormal_iff_zak_norm": "**The critical Gabor criterion (§2).** The `d²` Gabor vectors `gabor f n m`, `n m < d`, are\northonormal for `ip` if and only if the finite Zak transform has constant modulus `|Z f| = 1/d`.",
+    "zak_zakInv": "**The inverse finite Zak transform (§2).** `Z (Z⁻¹ G) = G` for every array `G` on\n`ZMod d × ZMod d`.",
+    "zakInv_admissible": "**Windows from unit-modulus arrays (§2).** For a unit-modulus array `u` on `ZMod d × ZMod d`,\nthe window `Z⁻¹ (d⁻¹ u)`, whose Zak transform is `d⁻¹ u` by `zak_zakInv`, is admissible. In\nparticular admissible windows exist for every `d ≥ 1`.",
+    "zak_energy_identity_of_isTwisted": "**The Zak energy identity (§2).** If the twisted array `ζ` equals `d · Z f` on the square\n`0 ≤ q, r < d`, then `d² E_N(f) = A_d(ζ)`. The unit-modulus field of `IsTwisted` is not used.",
+    "total_charge_one": "**Total charge one, (L4).** For a twisted unit array with `0 < d`, the plaquette integers of\n(L3) over the square `0 ≤ q, r < d` sum to `1`.",
+    "ground_state": "**The ground vector (§1).** `E_N` restricted to real unit vectors has a minimizer `w` with\n`0 < w j` for every `j`, and every minimizer is `w` or `−w`. Only real vectors are compared.",
+    "gaussZak_add_one_left": "**(U1), first gluing law.** `F(x + 1, y) = e^{2πiy} F(x, y)`.",
+    "gaussZak_add_one_right": "**(U1), second gluing law.** `F(x, y + 1) = F(x, y)`.",
+    "gaussZak_half_half": "**The Zak zero (§3.1).** `F(1/2, 1/2) = 0`.",
+    "deriv_gaussZak_snd_zero": "**The zero is conformal, (A10).** At `(1/2, 1/2)`, `∂_y F = i ∂_x F`.",
+    "deriv_gaussZak_fst_zero_ne_zero": "**The zero is simple, (A10).** `∂_x F(1/2, 1/2) ≠ 0`. Since Mathlib's `deriv` is `0` where a\nfunction is not differentiable, this also says that the derivative exists.",
+    "gaussZeroUnique": "**Uniqueness of the Zak zero (Appendix A.3).** In the half-open unit square the only zero of\n`F = gaussZak` is `(1/2, 1/2)`.",
+    "gaussCand_admissible_odd": "For odd `d` the Gaussian trial window is admissible: the grid `(r/d, -q/d)` misses the zero\n`(1/2, 1/2)`, so the Gaussian phase array has unit modulus.",
+    "gaussCand_scaledEnergy_eq": "The rescaled energy of the Gaussian trial window is the Zak energy of the twisted continuation\nof the Gaussian phase array, the note's `E_h(U)` of (U3).",
+    "vortex2_uncond": "**Proposition 3.1, (U4), along odd `d`.** There are `C₁` and `D` such that\n`|E_h(U) − 2π log d| ≤ C₁` for every odd `d ≥ D`, where `E_h(U)` is the Zak energy of the twisted\ncontinuation of the Gaussian phase array. The constants are not explicit.",
+    "aMin_le_odd_uncond": "**The upper bound of Theorem 1.1 along odd `d`.** There are `C` and `D` such that\n`a_d ≤ 2π log d + C` for every odd `d ≥ D`.",
+    "summable_gaussZak_term": "The series that defines `gaussZak x y` is summable, so the `tsum` in `gaussZak` is its sum."
+  }
+}

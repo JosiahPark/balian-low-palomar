@@ -1,0 +1,23 @@
+module
+
+public import Mathlib
+
+@[expose] public section
+
+/-!
+# BLTAudit
+
+Lean 4 + Mathlib companion to J. Park, "Relative asymptotic optimality of finite Hermite Gabor
+windows" (25 Sep 2026; `paper/relative_asymptotic_optimality.pdf` in this repository).
+
+Every file under `BLTAudit/` is built automatically (lakefile globs `BLTAudit.+`), so this root
+file imports nothing beyond Mathlib. Shared definitions are in `BLTAudit/Basic.lean`.
+
+This is the Palomar edition: the library of the development repository
+(github.com/JosiahPark/balian-low-asymptotics-hermitian-optimality) ported to Lean's module system.
+`Challenge.lean`, `Solution.lean` and `comparator.json` select the registered results; `README.md`
+says which results of the note are proved and which are not.
+
+Nothing in this library proves Theorem 1.1 (relative asymptotic optimality) or Theorem 4.1
+(the universal lower bound `a_d ≥ 2π log d - 7π log log d - C`) of the note.
+-/
