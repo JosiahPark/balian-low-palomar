@@ -2,6 +2,7 @@ module
 
 public import BLTAudit.ZakInverse
 public import BLTAudit.GroundState
+public import BLTAudit.DefsMain
 
 @[expose] public section
 
@@ -42,19 +43,7 @@ section Defs
 
 variable (d : ℕ) [NeZero d]
 
-/-- **H2.** The positive unit ground vector `g_d` of `G_N`, `N = d²` (chosen from D4c). -/
-def groundR : ZMod (d * d) → ℝ := Classical.choose (ground_state (N := d * d))
-
-/-- `g_d` as a complex vector. -/
-def groundC : ZMod (d * d) → ℂ := fun j => (groundR d j : ℂ)
-
-/-- **H2.** The finite-Hermite candidate `f_d = Z⁻¹ (d⁻¹ ph (Z g_d))`. -/
-def hermiteCand : ZMod (d * d) → ℂ := zakInv (fun q r => (d : ℂ)⁻¹ * ph (zak (groundC d) q r))
-
 end Defs
-
-/-- The finite-Hermite candidates as one family over `ℕ` (`0` at `d = 0`). -/
-def hermiteFam (d : ℕ) : ZMod (d * d) → ℂ := if h : d = 0 then 0 else @hermiteCand d ⟨h⟩
 
 variable {d : ℕ} [NeZero d]
 

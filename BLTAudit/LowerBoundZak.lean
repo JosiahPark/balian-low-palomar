@@ -3,6 +3,7 @@ module
 public import BLTAudit.ZakInverse
 public import BLTAudit.ZakEnergyIdentity
 public import BLTAudit.MainOdd
+public import BLTAudit.DefsMain
 
 @[expose] public section
 
@@ -118,15 +119,6 @@ theorem scaledEnergy_eq_zakEnergy (f : ZMod (d * d) → ℂ) :
   unfold scaledEnergy
   exact zak_energy_identity f _ (fun q r hq hr => zakExt_of_lt _ hq hr)
     (zakExt_shift_q _) (zakExt_shift_r _)
-
-/-- Theorem 4.1 in Zak coordinates. -/
-structure ZakLowerBoundHyp : Prop where
-  /-- [HLζ] For every `K` there are `C` and `D` such that, for `d ≥ D`, every twisted unit array `ζ`
-  with `zakEnergy d ζ ≤ K log d` has `2π log d − 7π log log d − C ≤ zakEnergy d ζ`.
-  Not proved in this project. -/
-  HLζ : ∀ K : ℝ, ∃ C : ℝ, ∃ D : ℕ, ∀ d : ℕ, D ≤ d → ∀ ζ : ℤ × ℤ → ℂ, IsTwisted d ζ →
-    zakEnergy d ζ ≤ K * Real.log d →
-      2 * π * Real.log d - 7 * π * Real.log (Real.log d) - C ≤ zakEnergy d ζ
 
 /-- **H4.** `[HLζ]` implies the input `[HL]` of H3. -/
 theorem lowerBound_of_zak (H : ZakLowerBoundHyp) : LowerBoundHyp := by

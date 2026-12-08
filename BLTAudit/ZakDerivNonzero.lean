@@ -92,7 +92,7 @@ theorem le_hasSum_alternating {a : ℕ → ℝ} {S : ℝ} (hanti : ∀ k : ℕ, 
     ring
   have hp : HasSum (fun k : ℕ =>
       (-1 : ℝ) ^ (2 * k) * a (2 * k) + (-1 : ℝ) ^ (2 * k + 1) * a (2 * k + 1)) S :=
-    hasSum_pairs h
+    hasSum_pairs (f := fun k : ℕ => (-1 : ℝ) ^ k * a k) h
   have hfun : (fun k : ℕ =>
       (-1 : ℝ) ^ (2 * k) * a (2 * k) + (-1 : ℝ) ^ (2 * k + 1) * a (2 * k + 1)) =
       fun k : ℕ => a (2 * k) - a (2 * k + 1) := funext hterm

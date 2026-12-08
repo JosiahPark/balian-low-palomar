@@ -19,6 +19,7 @@ This is the Palomar edition: the library of the development repository
 `Challenge.lean`, `Solution.lean` and `comparator.json` select the registered results; `README.md`
 says which results of the note are proved and which are not.
 
-Nothing in this library proves Theorem 1.1 (relative asymptotic optimality) or Theorem 4.1
-(the universal lower bound `a_d ≥ 2π log d - 7π log log d - C`) of the note.
+The library proves Theorem 1.1 of the note (`main_uncond`, `BLTAudit/MainAllD.lean`) and its
+Theorem 4.1 (`lowerBound_uncond`, `zakLowerBound`, `BLTAudit/DischargeHL.lean`) with no named
+hypothesis.
 -/

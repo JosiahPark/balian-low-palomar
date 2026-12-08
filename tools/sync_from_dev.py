@@ -17,7 +17,13 @@ identical in `Challenge.lean` and in the library. This script
    the first declaration of the file that needed it, and reuses it for later declarations of the
    same file. The definitions of `Challenge.lean` therefore match the library's only if both files
    list the same definitions in the same order;
-3. copies the note (PDF), the Lake manifest and the toolchain file;
+   A second definitions part (`"defs_file"`, for example `DefsMain`) is gathered the same way into
+   its own file, which imports the library files named under `"imports"` and is imported by every
+   file it took a definition from. It holds the definitions that need a proved theorem (the finite-
+   Hermite window is chosen with `ground_state`), so they cannot sit in `BLTAudit/Defs.lean`, which
+   `BLTAudit/Basic.lean` imports;
+3. copies the note (PDF), the Lake manifest and the toolchain file, and sets the Mathlib revision
+   in `lakefile.toml` to the development repository's;
 4. writes `Challenge.lean`, `Solution.lean` and `comparator.json` from `tools/selection.json`.
    Every definition and statement of `Challenge.lean` is copied from the library, under the `open`
    and `variable` lines of its source file, with the proofs of the statements replaced by `sorry`.
@@ -29,8 +35,8 @@ No statement or proof is changed. The script does not edit `README.md` or `forma
 update the commit named there by hand. It fails if a selected declaration is missing, so a rename
 in the development repository is caught here and not by Comparator.
 
-In `tools/selection.json`, the part marked `"defs": true` is the content of `BLTAudit/Defs.lean`,
-in order. Names under `library_only` in a group (lemmas that a proof in that part needs) go to
+In `tools/selection.json`, the first part marked `"defs": true` is the content of
+`BLTAudit/Defs.lean`, in order; a later part marked `"defs": true` names its file with `"defs_file"`. Names under `library_only` in a group (lemmas that a proof in that part needs) go to
 `BLTAudit/Defs.lean` but not to `Challenge.lean`. A theorem in that part must be a selected
 statement, because a definition uses it.
 """
@@ -98,8 +104,9 @@ This is the Palomar edition: the library of the development repository
 `Challenge.lean`, `Solution.lean` and `comparator.json` select the registered results; `README.md`
 says which results of the note are proved and which are not.
 
-Nothing in this library proves Theorem 1.1 (relative asymptotic optimality) or Theorem 4.1
-(the universal lower bound `a_d ≥ 2π log d - 7π log log d - C`) of the note.
+The library proves Theorem 1.1 of the note (`main_uncond`, `BLTAudit/MainAllD.lean`) and its
+Theorem 4.1 (`lowerBound_uncond`, `zakLowerBound`, `BLTAudit/DischargeHL.lean`) with no named
+hypothesis.
 -/
 """
 
@@ -109,18 +116,18 @@ The definitions that the statements of `Challenge.lean` use, gathered from the f
 comments below, each under the `open` and `variable` lines of its source file. `Challenge.lean`
 repeats them in the same order. The Lean text of every definition is that of the development
 repository; some docstrings are rewritten. `zakIndex_bijective`, with the two lemmas its proof
-uses, is here because the definition of `zakEquiv` needs it.
+uses, is here because the definition of `zakEquiv` needs it. The definitions that need a proved
+theorem (the finite-Hermite window) are in `BLTAudit/DefsMain.lean`.
 
 Keep the order: Lean names the proofs inside a definition after the first declaration of the file
-that needed them, so the order decides those names, and Comparator compares them.
-
-Nothing here proves Theorem 1.1 or Theorem 4.1 of the note."""
+that needed them, so the order decides those names, and Comparator compares them."""
 
 
-def port_library(dev: Path) -> int:
+def port_library(dev: Path, defs_files: list[str]) -> int:
     src, dst = dev / LIB, ROOT / LIB
-    if (src / f"{DEFS}.lean").exists():
-        raise SystemExit(f"the development repository now has {LIB}/{DEFS}.lean; rename DEFS here")
+    for name in defs_files:
+        if (src / f"{name}.lean").exists():
+            raise SystemExit(f"the development repository now has {LIB}/{name}.lean; rename it here")
     if dst.exists():
         shutil.rmtree(dst)
     dst.mkdir()
@@ -235,7 +242,11 @@ class Entry:
     ctx: list[str]
     text: str  # as in the development repository
     library_only: bool
-    in_defs: bool
+    defs_file: str | None  # the gathered file it moves to, if it is in a definitions part
+
+    @property
+    def in_defs(self) -> bool:
+        return self.defs_file is not None
 
     @property
     def is_theorem(self) -> bool:
@@ -262,13 +273,18 @@ def resolve(dev: Path, sel: dict) -> list[tuple[dict, list[Entry]]]:
                     raise SystemExit(f"{name} is selected twice")
                 seen.add(name)
                 kind, ctx, text = cache[fname][name]
-                entries.append(
-                    Entry(fname, name, kind, ctx, text, name in only, bool(part.get("defs")))
-                )
+                entries.append(Entry(fname, name, kind, ctx, text, name in only, defs_file(part)))
         parts.append((part, entries))
-    if sum(1 for part, _ in parts if part.get("defs")) != 1:
-        raise SystemExit('exactly one part of the selection must be marked "defs": true')
+    files = [defs_file(part) for part, _ in parts if part.get("defs")]
+    if not files or files[0] != DEFS:
+        raise SystemExit(f'the first part marked "defs": true must be {LIB}/{DEFS}.lean')
+    if len(set(files)) != len(files):
+        raise SystemExit("two definitions parts name the same file")
     return parts
+
+
+def defs_file(part: dict) -> str | None:
+    return part.get("defs_file", DEFS) if part.get("defs") else None
 
 
 def render(entries: list[Entry], docs: dict[str, str], challenge: bool) -> str:
@@ -293,18 +309,20 @@ def render(entries: list[Entry], docs: dict[str, str], challenge: bool) -> str:
     return "\n\n".join(parts)
 
 
-def module_file(doc: str, body: list[str], namespace: str) -> str:
-    out = ["module", "", "public import Mathlib", "", "@[expose] public section", ""]
+def module_file(doc: str, body: list[str], namespace: str, imports=("Mathlib",)) -> str:
+    out = ["module", ""] + [f"public import {m}" for m in imports]
+    out += ["", "@[expose] public section", ""]
     out += ["/-!", doc.rstrip(), "-/", "", "noncomputable section", "", f"namespace {namespace}"]
     out += body
     out += ["", f"end {namespace}", "", "end", ""]
     return "\n".join(out)
 
 
-def build_defs(parts, sel: dict) -> str:
-    (entries,) = [entries for part, entries in parts if part.get("defs")]
+def build_defs(part: dict, entries: list[Entry], sel: dict) -> str:
     body = ["", render(entries, sel.get("docs", {}), False)]
-    return module_file(DEFS_HEADER, body, sel["namespace"])
+    doc = DEFS_HEADER if defs_file(part) == DEFS else part["doc"]
+    imports = [f"{LIB}.{m}" for m in part.get("imports", [])] or ["Mathlib"]
+    return module_file(doc, body, sel["namespace"], imports)
 
 
 def build_challenge(parts, sel: dict) -> str:
@@ -316,21 +334,29 @@ def build_challenge(parts, sel: dict) -> str:
 
 
 def move_to_defs(parts) -> None:
-    """Remove the gathered declarations from the ported files they came from."""
-    (entries,) = [entries for part, entries in parts if part.get("defs")]
-    for e in entries:
-        path = ROOT / LIB / e.file
-        text = path.read_text(encoding="utf-8")
-        if text.count(e.text + "\n") != 1:
-            raise SystemExit(f"{LIB}/{e.file}: cannot find the text of {e.name} exactly once")
-        text = text.replace(e.text + "\n", "", 1)
-        path.write_text(re.sub(r"\n{3,}", "\n\n", text), encoding="utf-8")
-    basic = ROOT / LIB / "Basic.lean"
-    text = basic.read_text(encoding="utf-8")
-    old = "public import Mathlib\n"
-    if text.count(old) != 1:
-        raise SystemExit(f"{LIB}/Basic.lean: expected one `public import Mathlib`")
-    basic.write_text(text.replace(old, old + f"public import {LIB}.{DEFS}\n"), encoding="utf-8")
+    """Remove the gathered declarations from the ported files they came from, and import the
+    gathered file there instead (`BLTAudit/Defs.lean` through `BLTAudit/Basic.lean`)."""
+    for part, entries in parts:
+        if not part.get("defs"):
+            continue
+        target = defs_file(part)
+        for e in entries:
+            path = ROOT / LIB / e.file
+            text = path.read_text(encoding="utf-8")
+            if text.count(e.text + "\n") != 1:
+                raise SystemExit(f"{LIB}/{e.file}: cannot find the text of {e.name} exactly once")
+            text = text.replace(e.text + "\n", "", 1)
+            path.write_text(re.sub(r"\n{3,}", "\n\n", text), encoding="utf-8")
+        sources = ["Basic.lean"] if target == DEFS else sorted({e.file for e in entries})
+        for f in sources:
+            path = ROOT / LIB / f
+            text = path.read_text(encoding="utf-8")
+            imports = re.findall(r"^public import .*\n", text, flags=re.M)
+            if not imports:
+                raise SystemExit(f"{LIB}/{f}: no `public import` line")
+            last = imports[-1]
+            new = last + f"public import {LIB}.{target}\n"
+            path.write_text(text.replace(last, new, 1), encoding="utf-8")
 
 
 def build_solution(theorems: list[str], modules: list[str]) -> str:
@@ -360,6 +386,19 @@ run_cmd
 """
 
 
+def sync_mathlib_rev(dev: Path) -> None:
+    """Set the Mathlib `rev` of `lakefile.toml` to the development repository's."""
+    rev = re.compile(r'(\[\[require\]\]\s*\nname = "mathlib"\s*\ngit = "[^"]*"\s*\nrev = ")([^"]*)(")')
+    m = rev.search((dev / "lakefile.toml").read_text(encoding="utf-8"))
+    if not m:
+        raise SystemExit("cannot find the Mathlib rev in the development lakefile.toml")
+    path = ROOT / "lakefile.toml"
+    text, k = rev.subn(lambda x: x.group(1) + m.group(2) + x.group(3), path.read_text(encoding="utf-8"))
+    if k != 1:
+        raise SystemExit("cannot find the Mathlib rev in lakefile.toml")
+    path.write_text(text, encoding="utf-8")
+
+
 # --------------------------------------------------------------------------- main
 
 
@@ -376,13 +415,17 @@ def main() -> None:
     sel = json.loads((ROOT / "tools" / "selection.json").read_text(encoding="utf-8"))
     parts = resolve(dev, sel)
 
-    n = port_library(dev)
+    defs_parts = [(part, entries) for part, entries in parts if part.get("defs")]
+    n = port_library(dev, [defs_file(part) for part, _ in defs_parts])
     move_to_defs(parts)
-    (ROOT / LIB / f"{DEFS}.lean").write_text(build_defs(parts, sel), encoding="utf-8")
+    for part, entries in defs_parts:
+        text = build_defs(part, entries, sel)
+        (ROOT / LIB / f"{defs_file(part)}.lean").write_text(text, encoding="utf-8")
     (ROOT / "paper").mkdir(exist_ok=True)
     shutil.copyfile(dev / PAPER, ROOT / "paper" / PAPER)
     for f in ("lake-manifest.json", "lean-toolchain"):
         shutil.copyfile(dev / f, ROOT / f)
+    sync_mathlib_rev(dev)
 
     challenge = build_challenge(parts, sel)
     lines = challenge.count("\n")
@@ -396,7 +439,7 @@ def main() -> None:
         for e in entries:
             if e.is_theorem and not e.library_only:
                 theorems.append(f"{sel['namespace']}.{e.name}")
-                mod = f"{LIB}.{DEFS}" if e.in_defs else f"{LIB}.{e.file[:-5]}"
+                mod = f"{LIB}.{e.defs_file or e.file[:-5]}"
                 if mod not in modules:
                     modules.append(mod)
     (ROOT / "Solution.lean").write_text(build_solution(theorems, modules), encoding="utf-8")
@@ -411,7 +454,8 @@ def main() -> None:
     (ROOT / "comparator.json").write_text(json.dumps(config, indent=2) + "\n", encoding="utf-8")
     (ROOT / "DEV_COMMIT").write_text(commit + "\n", encoding="utf-8")
 
-    print(f"ported {n} library files from {commit[:12]}; {LIB}/{DEFS}.lean gathers the definitions")
+    gathered = ", ".join(f"{LIB}/{defs_file(part)}.lean" for part, _ in defs_parts)
+    print(f"ported {n} library files from {commit[:12]}; {gathered} gather the definitions")
     print(f"Challenge.lean: {lines} lines, {size} bytes, {len(theorems)} statements")
     print("now update the development commit named in README.md and formalization.yaml")
 

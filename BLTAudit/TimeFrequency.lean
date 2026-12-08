@@ -38,11 +38,14 @@ theorem transl_modul (f : ZMod N → ℂ) (j : ZMod N) :
 /-- **A2.** `T F = F M`: translating the DFT is the DFT of the modulated vector. -/
 theorem transl_dftU (f : ZMod N → ℂ) : transl (dftU f) = dftU (modul f) := by
   funext k
+  have h : ∀ j : ZMod N, ZMod.stdAddChar (j * (k + 1)) * f j =
+      ZMod.stdAddChar (j * k) * (ZMod.stdAddChar j * f j) := by
+    intro j
+    rw [mul_add, mul_one, AddChar.map_add_eq_mul]
+    ring
   simp only [transl_apply, dftU, modul_apply]
-  congr 1
-  refine Finset.sum_congr rfl fun j _ => ?_
-  rw [mul_add, mul_one, AddChar.map_add_eq_mul]
-  ring
+  exact congrArg (fun s : ℂ => ((Real.sqrt (N : ℝ) : ℝ) : ℂ)⁻¹ * s)
+    (Finset.sum_congr rfl fun j _ => h j)
 
 /-- The DFT of a difference. -/
 theorem dftU_sub (f g : ZMod N → ℂ) : dftU (f - g) = dftU f - dftU g := by
