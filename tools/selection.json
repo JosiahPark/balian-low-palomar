@@ -134,6 +134,45 @@
       ]
     },
     {
+      "title": "The finite-Hermite window, the sequences and Theorem 4.1 as a statement",
+      "defs": true,
+      "defs_file": "DefsMain",
+      "imports": [
+        "GroundState"
+      ],
+      "doc": "# Definitions that need a proved theorem\n\nThe finite-Hermite window `f_d` is defined from the ground vector `g_d` that `ground_state`\nprovides, so its definition, and those that use it, cannot be in `BLTAudit/Defs.lean` (which\n`BLTAudit/Basic.lean` imports). They are gathered here, from the files named in the comments\nbelow, each under the `open` and `variable` lines of its source file, and `Challenge.lean` repeats\nthem in the same order, after `ground_state`. The two structures state Theorem 4.1 of the note.\n\nKeep the order: Lean names the proofs inside a definition after the first declaration of the file\nthat needed them, so the order decides those names, and Comparator compares them.",
+      "groups": [
+        {
+          "file": "Candidates.lean",
+          "names": [
+            "groundR",
+            "groundC",
+            "hermiteCand",
+            "hermiteFam"
+          ]
+        },
+        {
+          "file": "MainConditional.lean",
+          "names": [
+            "aSeq",
+            "ASeq"
+          ]
+        },
+        {
+          "file": "MainOdd.lean",
+          "names": [
+            "LowerBoundHyp"
+          ]
+        },
+        {
+          "file": "LowerBoundZak.lean",
+          "names": [
+            "ZakLowerBoundHyp"
+          ]
+        }
+      ]
+    },
+    {
       "title": "The Zak transform of the Gaussian (§3.1, Appendix A.3)",
       "groups": [
         {
@@ -198,6 +237,44 @@
           ]
         }
       ]
+    },
+    {
+      "title": "Theorem 4.1 and Theorem 1.1",
+      "groups": [
+        {
+          "file": "DischargeHL.lean",
+          "names": [
+            "zakLowerBound",
+            "lowerBound_uncond"
+          ]
+        },
+        {
+          "file": "DimensionCoverage.lean",
+          "names": [
+            "aMin_lower_uncond"
+          ]
+        },
+        {
+          "file": "EvenUpperBound.lean",
+          "names": [
+            "aMin_le_uncond"
+          ]
+        },
+        {
+          "file": "MainUnconditional.lean",
+          "names": [
+            "main_odd_uncond"
+          ]
+        },
+        {
+          "file": "MainAllD.lean",
+          "names": [
+            "aMin_two_sided_uncond",
+            "aSeq_div_log_tendsto",
+            "main_uncond"
+          ]
+        }
+      ]
     }
   ],
   "docs": {
@@ -228,6 +305,20 @@
     "gaussCand_scaledEnergy_eq": "The rescaled energy of the Gaussian trial window is the Zak energy of the twisted continuation\nof the Gaussian phase array, the note's `E_h(U)` of (U3).",
     "vortex2_uncond": "**Proposition 3.1, (U4), along odd `d`.** There are `C₁` and `D` such that\n`|E_h(U) − 2π log d| ≤ C₁` for every odd `d ≥ D`, where `E_h(U)` is the Zak energy of the twisted\ncontinuation of the Gaussian phase array. The constants are not explicit.",
     "aMin_le_odd_uncond": "**The upper bound of Theorem 1.1 along odd `d`.** There are `C` and `D` such that\n`a_d ≤ 2π log d + C` for every odd `d ≥ D`.",
-    "summable_gaussZak_term": "The series that defines `gaussZak x y` is summable, so the `tsum` in `gaussZak` is its sum."
+    "summable_gaussZak_term": "The series that defines `gaussZak x y` is summable, so the `tsum` in `gaussZak` is its sum.",
+    "groundR": "The positive unit ground vector `g_d` of `G_N`, `N = d²`, chosen with `ground_state`: it\nminimizes the energy of real unit vectors and is strictly positive (unique by `ground_state`).",
+    "groundC": "`g_d` as a complex vector.",
+    "hermiteCand": "The finite-Hermite window of the note (§1), `f_d = Z⁻¹ (d⁻¹ ph (Z g_d))`.",
+    "hermiteFam": "The finite-Hermite windows as one family over `ℕ` (`0` at `d = 0`).",
+    "aSeq": "`a_d` as a sequence over all `d : ℕ` (`aMin d` for `d ≠ 0`, and `0` at `d = 0`).",
+    "ASeq": "`d² E_N(f d)` as a sequence over all `d : ℕ` (`0` at `d = 0`).",
+    "zakLowerBound": "**Theorem 4.1 for twisted unit arrays, [HLζ].** For every `K` there are `C` and `D` such\nthat for `d ≥ D` every twisted unit array `ζ` with `A_d(ζ) ≤ K log d` has\n`2π log d − 7π log log d − C ≤ A_d(ζ)`.",
+    "lowerBound_uncond": "**Theorem 4.1.** For every `K` there are `C` and `D` such that for `d ≥ D` every admissible\nwindow `f` with `d² E_N(f) ≤ K log d` has `2π log d − 7π log log d − C ≤ d² E_N(f)`.",
+    "aMin_lower_uncond": "**The lower bound of Theorem 1.1.** There are `C` and `D` such that\n`2π log d − 7π log log d − C ≤ a_d` for every `d ≥ D`, odd or even.",
+    "aMin_le_uncond": "**The upper bound of Theorem 1.1, every `d`.** There are `C` and `D` such that\n`a_d ≤ 2π log d + C` for every `d ≥ D`, odd or even.",
+    "main_odd_uncond": "**Theorem 1.1 along odd `d`, with the finite-Hermite window.** For large odd `d`, `f_d` is\nadmissible, `|d² E_N(f_d) − 2π log d| ≤ C`, `a_d` obeys the two-sided bound, `a_d ≤ d² E_N(f_d)` and\n`d² E_N(f_d) − a_d ≤ 7π log log d + C' + C`; and along odd `d`, `a_d / log d → 2π` and\n`d² E_N(f_d) / a_d → 1`. The constants are not explicit.",
+    "aMin_two_sided_uncond": "**Theorem 1.1, the two-sided bound.** There are `C` and `D` such that\n`2π log d − 7π log log d − C ≤ a_d ≤ 2π log d + C` for every `d ≥ D`, odd or even.",
+    "aSeq_div_log_tendsto": "**Theorem 1.1, the limit constant.** `a_d / log d → 2π` over all `d`.",
+    "main_uncond": "**Theorem 1.1.** The two-sided bound for every large `d`, the limit `a_d / log d → 2π` over\nall `d`, and, along odd `d`, the finite-Hermite window `f_d` is admissible with\n`a_d ≤ d² E_N(f_d) ≤ a_d + 7π log log d + C` and `d² E_N(f_d) / a_d → 1`. The constants are not\nexplicit."
   }
 }

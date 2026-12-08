@@ -27,24 +27,28 @@ Selected results, all proved with no hypothesis beyond those written in each sta
 * §3.1 and Appendix A.3: the Zak transform `F` of the Gaussian obeys the gluing laws (U1), vanishes
   at `(1/2, 1/2)`, the zero is simple and conformal (A10), and it is the only zero in `[0,1)²`;
 * §3.2, Proposition 3.1 along odd `d`: the Zak energy of the Gaussian phase array is
-  `2π log d + O(1)`; hence the upper bound of Theorem 1.1 along odd `d`,
-  `a_d ≤ 2π log d + C` for large odd `d`.
+  `2π log d + O(1)`; hence the upper bound `a_d ≤ 2π log d + C` along odd `d`;
+* Theorem 4.1, the lower bound: for every `K`, every admissible window `f` with
+  `d² E_N(f) ≤ K log d` has `d² E_N(f) ≥ 2π log d − 7π log log d − C` for large `d` (and the same
+  for twisted unit arrays in Zak coordinates);
+* Theorem 1.1: `2π log d − 7π log log d − C ≤ a_d ≤ 2π log d + C` for every large `d`, odd or even;
+  `a_d / log d → 2π`; and along odd `d` the finite-Hermite window `f_d` is admissible with
+  `a_d ≤ d² E_N(f_d) ≤ a_d + 7π log log d + C` and `d² E_N(f_d) / a_d → 1`.
 
-NOT among the selected results, and not proved in the library: Theorem 4.1 (the lower bound
-`a_d ≥ 2π log d − 7π log log d − C`), the transfer (U14) from the Gaussian phase to the
-finite-Hermite candidate `f_d`, and therefore Theorem 1.1 itself (the limit `a_d / log d → 2π` and
-the relative optimality of `f_d`). Nothing here should be read as a proof of Theorem 1.1.
+The statements about `f_d` are along odd `d` only, as in the note. The constants are not explicit.
 
 Conventions. `ZMod.stdAddChar j` is `e^{2πij/N}`, so `dftU` is the unitary DFT with the note's sign.
 Sums over the `d × d` square in `zakEnergy` and in the total charge run over naturals `q, r < d`,
 with both seams reached through the gluing rules of `IsTwisted`; there is no factor `1/2`. The
 Gaussian phase array is indexed by Zak coordinates `(q, r)`; the note's grid indices are `m = r`,
-`n = −q`. Constants `C`, `C₁` and the starting dimension `D` are not explicit.
+`n = −q`. Constants `C`, `C'`, `C₁` and the starting dimension `D` are not explicit.
 
 The definitions below are verbatim copies of `BLTAudit/Defs.lean`, in the same order, and the
 statements are verbatim copies of the library's, each under the `open` and `variable` lines of its
 source file. Some docstrings are rewritten for a reader who has not seen the development
-repository. `zakIndex_bijective` is a supporting statement that the definition of `zakEquiv` uses.
+repository. `zakIndex_bijective` is a supporting statement that the definition of `zakEquiv` uses. The
+definitions after `ground_state` are verbatim copies of `BLTAudit/DefsMain.lean`, in the same order:
+the finite-Hermite window is chosen with `ground_state`.
 This file imports only Mathlib, never the proof library.
 The `sorry` proofs are intentional Challenge placeholders; `Solution.lean` re-exports the actual
 proofs, and Comparator checks their statements and axiom closures.
@@ -369,6 +373,80 @@ theorem ground_state : ∃ w : ZMod N → ℝ,
 
 end
 
+/-! ## The finite-Hermite window, the sequences and Theorem 4.1 as a statement -/
+
+section
+-- from BLTAudit/Candidates.lean
+open scoped Real
+variable (d : ℕ) [NeZero d]
+
+/-- The positive unit ground vector `g_d` of `G_N`, `N = d²`, chosen with `ground_state`: it
+minimizes the energy of real unit vectors and is strictly positive (unique by `ground_state`). -/
+def groundR : ZMod (d * d) → ℝ := Classical.choose (ground_state (N := d * d))
+
+/-- `g_d` as a complex vector. -/
+def groundC : ZMod (d * d) → ℂ := fun j => (groundR d j : ℂ)
+
+/-- The finite-Hermite window of the note (§1), `f_d = Z⁻¹ (d⁻¹ ph (Z g_d))`. -/
+def hermiteCand : ZMod (d * d) → ℂ := zakInv (fun q r => (d : ℂ)⁻¹ * ph (zak (groundC d) q r))
+
+end
+
+section
+-- from BLTAudit/Candidates.lean
+open scoped Real
+
+/-- The finite-Hermite windows as one family over `ℕ` (`0` at `d = 0`). -/
+def hermiteFam (d : ℕ) : ZMod (d * d) → ℂ := if h : d = 0 then 0 else @hermiteCand d ⟨h⟩
+
+end
+
+section
+-- from BLTAudit/MainConditional.lean
+open Filter Topology
+open scoped Real
+
+/-- `a_d` as a sequence over all `d : ℕ` (`aMin d` for `d ≠ 0`, and `0` at `d = 0`). -/
+def aSeq (d : ℕ) : ℝ := if h : d = 0 then 0 else @aMin d ⟨h⟩
+
+/-- `d² E_N(f d)` as a sequence over all `d : ℕ` (`0` at `d = 0`). -/
+def ASeq (f : (d : ℕ) → ZMod (d * d) → ℂ) (d : ℕ) : ℝ :=
+  if h : d = 0 then 0 else @scaledEnergy d ⟨h⟩ (f d)
+
+end
+
+section
+-- from BLTAudit/MainOdd.lean
+open Filter Topology
+open scoped Real
+
+/-- The universal lower bound, as Theorem 4.1 states it. -/
+structure LowerBoundHyp : Prop where
+  /-- [HL] Theorem 4.1: for every `K` there are `C` and `D` such that, for `d ≥ D`, every admissible
+  `f` with `scaledEnergy f ≤ K log d` has `2π log d − 7π log log d − C ≤ scaledEnergy f`.
+  Proved with no hypothesis as `lowerBound_uncond` (`BLTAudit/DischargeHL.lean`, roadmap item M10). -/
+  HL : ∀ K : ℝ, ∃ C : ℝ, ∃ D : ℕ, ∀ (d : ℕ) [NeZero d], D ≤ d →
+    ∀ f : ZMod (d * d) → ℂ, Admissible f → scaledEnergy f ≤ K * Real.log d →
+      2 * π * Real.log d - 7 * π * Real.log (Real.log d) - C ≤ scaledEnergy f
+
+end
+
+section
+-- from BLTAudit/LowerBoundZak.lean
+open scoped Real
+variable {d : ℕ} [NeZero d]
+
+/-- Theorem 4.1 in Zak coordinates. -/
+structure ZakLowerBoundHyp : Prop where
+  /-- [HLζ] For every `K` there are `C` and `D` such that, for `d ≥ D`, every twisted unit array `ζ`
+  with `zakEnergy d ζ ≤ K log d` has `2π log d − 7π log log d − C ≤ zakEnergy d ζ`.
+  Proved with no hypothesis as `zakLowerBound` (`BLTAudit/DischargeHL.lean`, roadmap item M10). -/
+  HLζ : ∀ K : ℝ, ∃ C : ℝ, ∃ D : ℕ, ∀ d : ℕ, D ≤ d → ∀ ζ : ℤ × ℤ → ℂ, IsTwisted d ζ →
+    zakEnergy d ζ ≤ K * Real.log d →
+      2 * π * Real.log d - 7 * π * Real.log (Real.log d) - C ≤ zakEnergy d ζ
+
+end
+
 /-! ## The Zak transform of the Gaussian (§3.1, Appendix A.3) -/
 
 section
@@ -482,6 +560,113 @@ theorem vortex2_uncond :
 theorem aMin_le_odd_uncond :
     ∃ C : ℝ, ∃ D : ℕ, ∀ (d : ℕ) [NeZero d], D ≤ d → Odd d →
       aMin d ≤ 2 * π * Real.log d + C := by
+  sorry
+
+end
+
+/-! ## Theorem 4.1 and Theorem 1.1 -/
+
+section
+-- from BLTAudit/DischargeHL.lean
+open scoped Real
+
+/-- **Theorem 4.1 for twisted unit arrays, [HLζ].** For every `K` there are `C` and `D` such
+that for `d ≥ D` every twisted unit array `ζ` with `A_d(ζ) ≤ K log d` has
+`2π log d − 7π log log d − C ≤ A_d(ζ)`. -/
+theorem zakLowerBound : ZakLowerBoundHyp := by
+  sorry
+
+/-- **Theorem 4.1.** For every `K` there are `C` and `D` such that for `d ≥ D` every admissible
+window `f` with `d² E_N(f) ≤ K log d` has `2π log d − 7π log log d − C ≤ d² E_N(f)`. -/
+theorem lowerBound_uncond : LowerBoundHyp := by
+  sorry
+
+end
+
+section
+-- from BLTAudit/DimensionCoverage.lean
+open Filter Topology
+open scoped Real
+
+/-- **The lower bound of Theorem 1.1.** There are `C` and `D` such that
+`2π log d − 7π log log d − C ≤ a_d` for every `d ≥ D`, odd or even. -/
+theorem aMin_lower_uncond :
+    ∃ C : ℝ, ∃ D : ℕ, ∀ (d : ℕ) [NeZero d], D ≤ d →
+      2 * π * Real.log d - 7 * π * Real.log (Real.log d) - C ≤ aMin d := by
+  sorry
+
+end
+
+section
+-- from BLTAudit/EvenUpperBound.lean
+open scoped Real
+
+/-- **The upper bound of Theorem 1.1, every `d`.** There are `C` and `D` such that
+`a_d ≤ 2π log d + C` for every `d ≥ D`, odd or even. -/
+theorem aMin_le_uncond :
+    ∃ C : ℝ, ∃ D : ℕ, ∀ (d : ℕ) [NeZero d], D ≤ d → aMin d ≤ 2 * π * Real.log d + C := by
+  sorry
+
+end
+
+section
+-- from BLTAudit/MainUnconditional.lean
+open Filter Topology
+open scoped Real
+
+/-- **Theorem 1.1 along odd `d`, with the finite-Hermite window.** For large odd `d`, `f_d` is
+admissible, `|d² E_N(f_d) − 2π log d| ≤ C`, `a_d` obeys the two-sided bound, `a_d ≤ d² E_N(f_d)` and
+`d² E_N(f_d) − a_d ≤ 7π log log d + C' + C`; and along odd `d`, `a_d / log d → 2π` and
+`d² E_N(f_d) / a_d → 1`. The constants are not explicit. -/
+theorem main_odd_uncond :
+    ∃ C : ℝ, ∃ C' : ℝ, ∃ D : ℕ,
+      (∀ (d : ℕ) [NeZero d], D ≤ d → Odd d →
+        Admissible (hermiteCand d) ∧
+        |scaledEnergy (hermiteCand d) - 2 * π * Real.log d| ≤ C ∧
+        2 * π * Real.log d - 7 * π * Real.log (Real.log d) - C' ≤ aMin d ∧
+        aMin d ≤ 2 * π * Real.log d + C ∧
+        aMin d ≤ scaledEnergy (hermiteCand d) ∧
+        scaledEnergy (hermiteCand d) - aMin d ≤ 7 * π * Real.log (Real.log d) + C' + C) ∧
+      Tendsto (fun k : ℕ => aSeq (2 * k + 1) / Real.log ((2 * k + 1 : ℕ) : ℝ)) atTop
+        (𝓝 (2 * π)) ∧
+      Tendsto (fun k : ℕ => ASeq hermiteFam (2 * k + 1) / aSeq (2 * k + 1)) atTop (𝓝 1) := by
+  sorry
+
+end
+
+section
+-- from BLTAudit/MainAllD.lean
+open Filter Topology
+open scoped Real
+
+/-- **Theorem 1.1, the two-sided bound.** There are `C` and `D` such that
+`2π log d − 7π log log d − C ≤ a_d ≤ 2π log d + C` for every `d ≥ D`, odd or even. -/
+theorem aMin_two_sided_uncond :
+    ∃ C : ℝ, ∃ D : ℕ, ∀ (d : ℕ) [NeZero d], D ≤ d →
+      2 * π * Real.log d - 7 * π * Real.log (Real.log d) - C ≤ aMin d ∧
+        aMin d ≤ 2 * π * Real.log d + C := by
+  sorry
+
+/-- **Theorem 1.1, the limit constant.** `a_d / log d → 2π` over all `d`. -/
+theorem aSeq_div_log_tendsto :
+    Tendsto (fun d : ℕ => aSeq d / Real.log d) atTop (𝓝 (2 * π)) := by
+  sorry
+
+/-- **Theorem 1.1.** The two-sided bound for every large `d`, the limit `a_d / log d → 2π` over
+all `d`, and, along odd `d`, the finite-Hermite window `f_d` is admissible with
+`a_d ≤ d² E_N(f_d) ≤ a_d + 7π log log d + C` and `d² E_N(f_d) / a_d → 1`. The constants are not
+explicit. -/
+theorem main_uncond :
+    ∃ C : ℝ, ∃ D : ℕ,
+      (∀ (d : ℕ) [NeZero d], D ≤ d →
+        2 * π * Real.log d - 7 * π * Real.log (Real.log d) - C ≤ aMin d ∧
+          aMin d ≤ 2 * π * Real.log d + C) ∧
+      Tendsto (fun d : ℕ => aSeq d / Real.log d) atTop (𝓝 (2 * π)) ∧
+      (∀ (d : ℕ) [NeZero d], D ≤ d → Odd d →
+        Admissible (hermiteCand d) ∧
+          aMin d ≤ scaledEnergy (hermiteCand d) ∧
+          scaledEnergy (hermiteCand d) - aMin d ≤ 7 * π * Real.log (Real.log d) + C) ∧
+      Tendsto (fun k : ℕ => ASeq hermiteFam (2 * k + 1) / aSeq (2 * k + 1)) atTop (𝓝 1) := by
   sorry
 
 end

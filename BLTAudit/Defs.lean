@@ -11,12 +11,11 @@ The definitions that the statements of `Challenge.lean` use, gathered from the f
 comments below, each under the `open` and `variable` lines of its source file. `Challenge.lean`
 repeats them in the same order. The Lean text of every definition is that of the development
 repository; some docstrings are rewritten. `zakIndex_bijective`, with the two lemmas its proof
-uses, is here because the definition of `zakEquiv` needs it.
+uses, is here because the definition of `zakEquiv` needs it. The definitions that need a proved
+theorem (the finite-Hermite window) are in `BLTAudit/DefsMain.lean`.
 
 Keep the order: Lean names the proofs inside a definition after the first declaration of the file
 that needed them, so the order decides those names, and Comparator compares them.
-
-Nothing here proves Theorem 1.1 or Theorem 4.1 of the note.
 -/
 
 noncomputable section

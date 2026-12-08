@@ -36,15 +36,15 @@ theorem continuous_quadR : Continuous (quadR : (ZMod N → ℝ) → ℝ) := by
   show Continuous fun u : ZMod N → ℝ =>
     ∑ j : ZMod N, oscDiag N j * u j ^ 2 - 2 * ∑ j : ZMod N, u j * u (j + 1)
   have h1 : Continuous fun u : ZMod N → ℝ => ∑ j : ZMod N, oscDiag N j * u j ^ 2 :=
-    continuous_finset_sum _ fun j _ => continuous_const.mul ((continuous_apply j).pow 2)
+    continuous_finsetSum _ fun j _ => continuous_const.mul ((continuous_apply j).pow 2)
   have h2 : Continuous fun u : ZMod N → ℝ => ∑ j : ZMod N, u j * u (j + 1) :=
-    continuous_finset_sum _ fun j _ => (continuous_apply j).mul (continuous_apply (j + 1))
+    continuous_finsetSum _ fun j _ => (continuous_apply j).mul (continuous_apply (j + 1))
   exact h1.sub (continuous_const.mul h2)
 
 /-- The real unit sphere is compact. -/
 theorem isCompact_unitSphereR : IsCompact {u : ZMod N → ℝ | ∑ j, u j ^ 2 = 1} := by
   have hcont : Continuous fun u : ZMod N → ℝ => ∑ j, u j ^ 2 :=
-    continuous_finset_sum _ fun j _ => (continuous_apply j).pow 2
+    continuous_finsetSum _ fun j _ => (continuous_apply j).pow 2
   have hclosed : IsClosed {u : ZMod N → ℝ | ∑ j, u j ^ 2 = 1} :=
     isClosed_eq hcont continuous_const
   have hbdd : Bornology.IsBounded {u : ZMod N → ℝ | ∑ j, u j ^ 2 = 1} := by

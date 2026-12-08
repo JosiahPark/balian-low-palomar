@@ -3,6 +3,7 @@ module
 public import BLTAudit.Statements
 public import BLTAudit.RelativeOptimality
 public import BLTAudit.LimitConstant
+public import BLTAudit.DefsMain
 
 @[expose] public section
 
@@ -39,13 +40,6 @@ open Filter Topology
 open scoped Real
 
 namespace BLT
-
-/-- `aMin d` as a real sequence (`0` at `d = 0`). -/
-def aSeq (d : ℕ) : ℝ := if h : d = 0 then 0 else @aMin d ⟨h⟩
-
-/-- `scaledEnergy (f d)` as a real sequence (`0` at `d = 0`). -/
-def ASeq (f : (d : ℕ) → ZMod (d * d) → ℂ) (d : ℕ) : ℝ :=
-  if h : d = 0 then 0 else @scaledEnergy d ⟨h⟩ (f d)
 
 /-- The two named hypotheses of Theorem 1.1. -/
 structure MainHypotheses (f : (d : ℕ) → ZMod (d * d) → ℂ) (C₁ C₂ : ℝ) : Prop where

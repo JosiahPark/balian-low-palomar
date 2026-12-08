@@ -36,7 +36,7 @@ variable {d : ℕ} [NeZero d]
 theorem zak_eq_dftU (f : ZMod (d * d) → ℂ) (q r : ZMod d) :
     zak f q r = dftU (fun b : ZMod d => f (zakIndex d (b, r))) q := by
   unfold zak dftU zakIndex
-  congr 1
+  refine congrArg (fun s : ℂ => ((Real.sqrt (d : ℝ) : ℝ) : ℂ)⁻¹ * s) ?_
   exact Finset.sum_congr rfl fun b _ => by rw [mul_comm q b]
 
 /-- **A3a, Parseval.** `∑_{q,r} ‖zak f q r‖² = ∑_j ‖f j‖²`. -/

@@ -2,6 +2,7 @@ module
 
 public import BLTAudit.Candidates
 public import BLTAudit.MainConditional
+public import BLTAudit.DefsMain
 
 @[expose] public section
 
@@ -96,15 +97,6 @@ structure GaussianTrialHyp (C : ℝ) : Prop where
   `scaledEnergy (gaussCand d) ≤ 2π log d + C`. Not proved in this project. -/
   vortex : ∃ D : ℕ, ∀ (d : ℕ) [NeZero d], D ≤ d → Odd d →
     scaledEnergy (gaussCand d) ≤ 2 * π * Real.log d + C
-
-/-- The universal lower bound, as Theorem 4.1 states it. -/
-structure LowerBoundHyp : Prop where
-  /-- [HL] Theorem 4.1: for every `K` there are `C` and `D` such that, for `d ≥ D`, every admissible
-  `f` with `scaledEnergy f ≤ K log d` has `2π log d − 7π log log d − C ≤ scaledEnergy f`.
-  Not proved in this project. -/
-  HL : ∀ K : ℝ, ∃ C : ℝ, ∃ D : ℕ, ∀ (d : ℕ) [NeZero d], D ≤ d →
-    ∀ f : ZMod (d * d) → ℂ, Admissible f → scaledEnergy f ≤ K * Real.log d →
-      2 * π * Real.log d - 7 * π * Real.log (Real.log d) - C ≤ scaledEnergy f
 
 /-- The inputs about the finite-Hermite candidate `f_d`. -/
 structure HermiteHyp (C : ℝ) : Prop where

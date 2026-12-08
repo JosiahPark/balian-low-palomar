@@ -19,7 +19,15 @@
     "BLT.gaussCand_admissible_odd",
     "BLT.gaussCand_scaledEnergy_eq",
     "BLT.vortex2_uncond",
-    "BLT.aMin_le_odd_uncond"
+    "BLT.aMin_le_odd_uncond",
+    "BLT.zakLowerBound",
+    "BLT.lowerBound_uncond",
+    "BLT.aMin_lower_uncond",
+    "BLT.aMin_le_uncond",
+    "BLT.main_odd_uncond",
+    "BLT.aMin_two_sided_uncond",
+    "BLT.aSeq_div_log_tendsto",
+    "BLT.main_uncond"
   ],
   "definition_names": [],
   "permitted_axioms": [

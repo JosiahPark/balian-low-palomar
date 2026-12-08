@@ -7,22 +7,23 @@ Lean 4 / Mathlib formalization of results from
 
 This repository packages the proof library for the [Palomar registry](https://github.com/PalomarRegistry/PalomarSubmission).
 The library `BLTAudit/` is the Lean project of the development repository
-[JosiahPark/balian-low-asymptotics-hermitian-optimality](https://github.com/JosiahPark/balian-low-asymptotics-hermitian-optimality/tree/0de9ac0d4f761d0b1c32733a52f98f5d258458ff)
-at commit `0de9ac0`, ported to Lean's module system: module headers, `public import` and
+[JosiahPark/balian-low-asymptotics-hermitian-optimality](https://github.com/JosiahPark/balian-low-asymptotics-hermitian-optimality/tree/4bf014925f5d5501e0a15808d0c8a412055775a1)
+at commit `4bf0149`, ported to Lean's module system: module headers, `public import` and
 `@[expose] public section` were added, and the definitions that the registered statements use were
-gathered, unchanged, into `BLTAudit/Defs.lean`. No statement or proof was changed. The development,
+gathered, unchanged, into `BLTAudit/Defs.lean` and `BLTAudit/DefsMain.lean`. No statement or proof
+was changed. The development,
 item by item, is recorded in that repository's `ROADMAP.md`.
 
-**This is a partial formalization.** Theorem 1.1 of the note says that the minimal rescaled critical
-Gabor energy satisfies `2π log d − 7π log log d − C ≤ a_d ≤ 2π log d + C` along odd `d`, and that the
-finite-Hermite window attains it to relative order `O(log log d / log d)`. The Lean library proves
-the upper bound along odd `d` and the results listed below. It does not prove the lower bound
-(Theorem 4.1), the transfer to the finite-Hermite window (U14), or Theorem 1.1. The development
-repository is still working on those (146 of its 166 roadmap items were done at commit `0de9ac0`).
+Theorem 1.1 of the note says that the minimal rescaled critical Gabor energy satisfies
+`2π log d − 7π log log d − C ≤ a_d ≤ 2π log d + C`, so `a_d / log d → 2π`, and that the
+finite-Hermite window `f_d` attains `a_d` to relative order `O(log log d / log d)` along odd `d`.
+**The library proves Theorem 1.1 and Theorem 4.1 with no named hypothesis** (`main_uncond`,
+`lowerBound_uncond`), together with the results listed below. The two-sided bound and the limit hold
+for every large `d`, odd or even; the statements about `f_d` are along odd `d`, as in the note.
 
 ## Registered results
 
-`comparator.json` selects 18 declarations, re-exported by `Solution.lean` and stated independently
+`comparator.json` selects 26 declarations, re-exported by `Solution.lean` and stated independently
 in `Challenge.lean`:
 
 | Note | Lean |
@@ -38,21 +39,21 @@ in `Challenge.lean`:
 | §3.1: for odd `d` the Gaussian trial window is admissible, and its rescaled energy is the Zak energy `E_h(U)` of the Gaussian phase array | `gaussCand_admissible_odd`, `gaussCand_scaledEnergy_eq` |
 | Proposition 3.1, (U4), along odd `d`: `\|E_h(U) − 2π log d\| ≤ C₁` for large odd `d` | `vortex2_uncond` |
 | Theorem 1.1, the upper bound along odd `d`: `a_d ≤ 2π log d + C` for large odd `d` | `aMin_le_odd_uncond` |
+| Theorem 4.1, the lower bound: for every `K`, each admissible `f` with `d² E_N(f) ≤ K log d` has `d² E_N(f) ≥ 2π log d − 7π log log d − C` for large `d`; the same for twisted unit arrays | `lowerBound_uncond`, `zakLowerBound` |
+| Theorem 1.1, the lower bound `a_d ≥ 2π log d − 7π log log d − C` and the upper bound `a_d ≤ 2π log d + C`, every large `d` | `aMin_lower_uncond`, `aMin_le_uncond`, `aMin_two_sided_uncond` |
+| Theorem 1.1, the limit `a_d / log d → 2π` over all `d` | `aSeq_div_log_tendsto` |
+| Theorem 1.1 along odd `d` with the finite-Hermite window: `f_d` admissible, `\|d² E_N(f_d) − 2π log d\| ≤ C`, `d² E_N(f_d) − a_d ≤ 7π log log d + C`, `d² E_N(f_d) / a_d → 1` | `main_odd_uncond` |
+| Theorem 1.1, as the note states it | `main_uncond` |
 
 All are proved with only Lean's standard axioms (`propext`, `Classical.choice`, `Quot.sound`);
 `Solution.lean` fails the build otherwise.
 
-## Not proved
+## Scope
 
-- Theorem 4.1, the lower bound `a_d ≥ 2π log d − 7π log log d − C` (the degree lemma on the twisted
-  torus and the ball-growth argument of §4.2–§4.3).
-- The transfer (U14) from the Gaussian phase array to the finite-Hermite candidate `f_d`, which needs
-  the oscillator approximation (A9) of Appendix A.1–A.2.
-- Therefore Theorem 1.1: the limit `a_d / log d → 2π` and the relative optimality of `f_d`.
-
-The library derives Theorem 1.1 along odd `d` from two named hypotheses, [HA] (the approximation
-(A9)) and [HLζ] (Theorem 4.1 for twisted arrays), in `main_odd_of_approx_uncond`
-(`BLTAudit/DischargeHZ.lean`). That conditional statement is not a registered result.
+- The statements about the finite-Hermite window `f_d` are along odd `d` only, as in the note. For
+  even `d` the upper bound comes from the Gaussian phase array with its zero entry replaced by `1`.
+- The development repository proves more than is registered here (1549 theorems at commit `4bf0149`);
+  its `ROADMAP.md` lists the items, and the seventeen ticked items that the final proof does not use.
 
 ## Conventions and limits
 
@@ -65,8 +66,9 @@ The library derives Theorem 1.1 along odd `d` from two named hypotheses, [HA] (t
 - The Gaussian phase array is indexed by Zak coordinates `(q, r)`; the note's grid indices are
   `m = r`, `n = −q`. The note's `E_h(U)` of (U3) is `zakEnergy d (zakExt d (gaussPhase d))`.
 - The ground vector is compared with real unit vectors only.
-- The constants `C`, `C₁` and the starting dimension `D` are not explicit, and only odd `d` is
-  treated in the two asymptotic statements.
+- `f_d` is `hermiteCand d`, built from `groundR d`, the positive unit ground vector chosen with
+  `ground_state`; `aSeq` and `ASeq` extend `a_d` and `d² E_N(f_d)` by `0` at `d = 0`.
+- The constants `C`, `C'`, `C₁` and the starting dimension `D` are not explicit.
 
 [`formalization.yaml`](formalization.yaml) records authorship, sources, AI assistance and these
 divergences.
@@ -77,9 +79,10 @@ divergences.
 | --- | --- |
 | `BLTAudit/` | The proof library (one file per roadmap item of the development repository) |
 | `BLTAudit/Defs.lean` | The definitions that the registered statements use, gathered from `Basic.lean` and six other files of the development repository |
-| `Challenge.lean` | The statements of record, in one file that imports only Mathlib; its definitions are verbatim copies of `BLTAudit/Defs.lean`, in the same order |
+| `BLTAudit/DefsMain.lean` | The definitions that need a proved theorem (the finite-Hermite window, chosen with `ground_state`), the sequences `aSeq`, `ASeq`, and the structures that state Theorem 4.1 |
+| `Challenge.lean` | The statements of record, in one file that imports only Mathlib; its definitions are verbatim copies of `BLTAudit/Defs.lean` and `BLTAudit/DefsMain.lean`, in the same order |
 | `Solution.lean` | Re-exports the selected proofs and checks their axioms at compile time |
-| `comparator.json` | The Comparator configuration (18 theorems, standard axioms, nanoda enabled) |
+| `comparator.json` | The Comparator configuration (26 theorems, standard axioms, nanoda enabled) |
 | `tools/sync_from_dev.py` | Regenerates the library, `Challenge.lean`, `Solution.lean` and `comparator.json` from a checkout of the development repository |
 | `tools/selection.json`, `tools/challenge_header.md` | The selected declarations, the docstrings and the header that `Challenge.lean` is written from |
 | `DEV_COMMIT` | The commit of the development repository that the library was ported from |
@@ -100,13 +103,15 @@ lake comparator --config comparator.json   # needs bubblewrap and the toolchain'
 python3 tools/sync_from_dev.py /path/to/balian-low-asymptotics-hermitian-optimality
 ```
 
-This ports the library again and rewrites `BLTAudit/Defs.lean`, `Challenge.lean`, `Solution.lean`,
-`comparator.json` and `DEV_COMMIT`. To register a new result, add its file and name to
+This ports the library again and rewrites `BLTAudit/Defs.lean`, `BLTAudit/DefsMain.lean`,
+`Challenge.lean`, `Solution.lean`, `comparator.json`, `DEV_COMMIT`, the toolchain, the Lake manifest
+and the Mathlib revision in `lakefile.toml`. To register a new result, add its file and name to
 `tools/selection.json` first, and add every definition its statement uses to the part marked
-`"defs"`, in dependency order. Then update the commit named in this file and in
+`"defs"`, in dependency order (a definition that needs a proved theorem goes to the second part,
+`DefsMain`). Then update the commit named in this file and in
 `formalization.yaml`, and the list of results in both.
 
-The definitions have to sit in one library file, in the order `Challenge.lean` lists them. Lean
+The definitions have to sit in the library files in the order `Challenge.lean` lists them. Lean
 turns a proof inside a definition (for example the instance behind a real numeral `2`) into an
 auxiliary theorem named after the first declaration of the file that needed it. Comparator compares
 those names, so two files agree only if they list the same definitions in the same order.
