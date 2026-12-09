@@ -19,7 +19,10 @@ This is the Palomar edition: the library of the development repository
 `Challenge.lean`, `Solution.lean` and `comparator.json` select the registered results; `README.md`
 says which results of the note are proved and which are not.
 
-The library proves Theorem 1.1 of the note (`main_uncond`, `BLTAudit/MainAllD.lean`) and its
-Theorem 4.1 (`lowerBound_uncond`, `zakLowerBound`, `BLTAudit/DischargeHL.lean`) with no named
-hypothesis.
+The library proves Theorem 1.1 of the note, which is stated for sufficiently large odd `d`
+(`main_odd_uncond`, `BLTAudit/MainUnconditional.lean`), and its Theorem 4.1 (`lowerBound_uncond`,
+`zakLowerBound`, `BLTAudit/DischargeHL.lean`) with no named hypothesis. As an extension not stated
+in the note, it proves the upper bound for even `d` (`BLTAudit/EvenUpperBound.lean`) and hence the
+two-sided bound for every large `d` and the limit over all `d` (`main_uncond`,
+`BLTAudit/MainAllD.lean`).
 -/

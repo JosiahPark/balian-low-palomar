@@ -8,12 +8,18 @@ project:
     critical orthonormal Gabor systems on C^N, N = d². For the difference
     energy E_N(f) = ‖(I − T)f‖² + ‖(I − T)Ff‖² and the minimum a_d of d² E_N
     over windows whose d² Gabor translates and modulations are orthonormal, it
-    proves Theorem 1.1: 2π log d − 7π log log d − C ≤ a_d ≤ 2π log d + C for
-    every large d, so a_d / log d → 2π, and along odd d the finite-Hermite
-    window f_d is admissible with d² E_N(f_d) − a_d ≤ 7π log log d + C and
-    d² E_N(f_d) / a_d → 1. It also proves Theorem 4.1 (the vortex lower bound,
-    for admissible windows and for twisted unit arrays), Proposition 3.1 along
-    odd d, the finite Zak formulation (the criterion |Zf| = 1/d, the inverse
+    proves Theorem 1.1 of the note, which is stated for sufficiently large odd
+    d: 2π log d − 7π log log d − C ≤ a_d ≤ 2π log d + C for large odd d, a_d /
+    log d → 2π through odd d, and the finite-Hermite window f_d is admissible
+    with d² E_N(f_d) − a_d ≤ 7π log log d + C and d² E_N(f_d) / a_d → 1. As an
+    extension not stated in the note, the Lean development also proves the
+    upper bound a_d ≤ 2π log d + C for large even d, by replacing the zero
+    entry of the Gaussian phase array with 1, and combines it with the lower
+    bound of Theorem 4.1 (which the note states for odd or even d) to obtain
+    the two-sided bound for every large d and the limit a_d / log d → 2π over
+    all d. It also proves Theorem 4.1 (the vortex lower bound, for admissible
+    windows and for twisted unit arrays), Proposition 3.1 along odd d, the
+    finite Zak formulation (the criterion |Zf| = 1/d, the inverse
     finite Zak transform, and the energy identity d² E_N(f) = A_d(ζ) with both
     seams), that the plaquette integers of a twisted unit array sum to one
     (L4), that the ground vector of G_N is strictly positive and unique up to
@@ -45,7 +51,12 @@ sources:
       The note (dated 25 September 2026) is included at
       paper/relative_asymptotic_optimality.pdf. Its MSC 2020 codes are the ones
       recorded above. The results listed under alignment are formalized,
-      including Theorem 1.1 and Theorem 4.1.
+      including Theorem 1.1 (stated in the note for sufficiently large odd d)
+      and Theorem 4.1 (stated for odd or even d). The upper bound for even d,
+      and hence the two-sided bound for every large d and the limit of
+      a_d / log d over all d, are extensions proved in the Lean development
+      (BLTAudit/EvenUpperBound.lean, BLTAudit/DimensionCoverage.lean,
+      BLTAudit/MainAllD.lean); the note does not state them.
 
 related_formalizations:
   - id: https://github.com/JosiahPark/balian-low-asymptotics-hermitian-optimality/tree/4bf014925f5d5501e0a15808d0c8a412055775a1
@@ -58,13 +69,17 @@ related_formalizations:
       statements gathered unchanged into BLTAudit/Defs.lean and
       BLTAudit/DefsMain.lean so that Challenge.lean can repeat them in a single
       file. Its ROADMAP.md records the development item by item.
-  - id: https://github.com/leanprover-community/mathlib4/tree/56a005855ea17e0b0958f73ec801ae140b0a1679
+  - id: https://github.com/leanprover-community/mathlib4/tree/fc4f59e577feb1a4956671bc04ac18aaaf8cd842
     relationship: builds-on
     note: >-
       Mathlib supplies real and complex analysis (including the Jacobi theta
       function), finite Fourier analysis on ZMod, measure and integration
-      theory, linear algebra and proof automation. The Challenge file imports
-      only this canonical Mathlib dependency.
+      theory, linear algebra and proof automation. This is the revision pinned
+      in lake-manifest.json (tag v4.36.0) and used to verify this submission;
+      the Challenge file imports only this canonical Mathlib dependency. The
+      development history in the development repository used earlier Mathlib
+      pins, including 56a005855ea17e0b0958f73ec801ae140b0a1679; those are not
+      the revision this submission was checked against.
 
 status:
   scope: >-
@@ -95,15 +110,22 @@ automation:
   notes: >-
     Josiah Park is the sole human author and responsible maintainer. AI systems
     are tools rather than authors. The note itself acknowledges that OpenAI
-    Astra assisted with its proof search, verification and preparation. No
-    independent human peer review is claimed.
+    Astra assisted with its proof search, verification and preparation.
+    Claude Code's role in this repository was development: it wrote the Lean
+    proofs, the Challenge transcription, the Solution and the metadata. No
+    separate review by Claude Code or anyone else is claimed; see review.
 
 fidelity:
   divergences: >-
     The asymptotic statements hold from an unspecified starting dimension,
     with constants that are not explicit. The statements about the
-    finite-Hermite window f_d are along odd d, as in the note; the two-sided
-    bound for a_d and the limit a_d / log d → 2π hold for every large d. a_d
+    finite-Hermite window f_d are along odd d, as in the note. The note's
+    Theorem 1.1 states the two-sided bound for a_d and the limit a_d / log d →
+    2π only along odd d; the Lean development extends them to every large d
+    (aMin_le_uncond, aMin_lower_uncond, aMin_two_sided_uncond,
+    aSeq_div_log_tendsto, main_uncond), obtaining the even-d upper bound from
+    the Gaussian phase array with its zero entry replaced by 1. That even-d
+    argument is not in the note. a_d
     is an infimum in the reals over admissible windows; the family is shown
     nonempty, but that the infimum is attained is not formalized. aSeq and
     ASeq extend a_d and d² E_N(f_d) by 0 at d = 0. f_d is built from a
@@ -121,13 +143,16 @@ fidelity:
     registered claim. Novelty has not been independently established.
 
 review:
-  status: agent-reviewed
-  reviewers: [Claude Code]
+  status: mechanically-verified
   notes: >-
-    The selected statement transcription was checked mechanically with lake
-    comparator (Lean and nanoda kernels) against the proof library. This is not
-    independent human mathematical review or Palomar acceptance. Run the pinned
-    Palomar preflight on the exact public commit before intake.
+    No distinct review was performed before submission. The only pre-submission
+    check was mechanical: lake comparator (Lean and nanoda kernels) checked the
+    selected Solution declarations against the Challenge statements, and lake
+    build with an axiom audit checked the proof library, in GitHub Actions.
+    Claude Code developed the proofs, the Challenge transcription and the
+    metadata (see automation); it is not recorded as a reviewer, and no
+    separate examination of the statement transcription against the note is
+    claimed. There has been no independent human mathematical review.
 
 alignment:
   namespace: BLT
@@ -212,30 +237,30 @@ alignment:
       lean: BLT.lowerBound_uncond
       module: BLTAudit.DischargeHL
       status: proved; selected for Comparator
-    - source: Theorem 1.1, the lower bound for a_d
+    - source: Extension of Theorem 1.1 to every large d, the lower bound for a_d (from Theorem 4.1 and the even-d upper bound)
       lean: BLT.aMin_lower_uncond
       module: BLTAudit.DimensionCoverage
-      status: proved for every large d; selected for Comparator
-    - source: Theorem 1.1, the upper bound for a_d
+      status: proved for every large d (extension proved in Lean); selected for Comparator
+    - source: Extension of Theorem 1.1 to every large d, the upper bound for a_d (even d proved in Lean, not in the note)
       lean: BLT.aMin_le_uncond
       module: BLTAudit.EvenUpperBound
-      status: proved for every large d; selected for Comparator
-    - source: Theorem 1.1 along odd d, with the finite-Hermite window
+      status: proved for every large d (extension proved in Lean); selected for Comparator
+    - source: Theorem 1.1 as stated in the note (odd d), with the finite-Hermite window
       lean: BLT.main_odd_uncond
       module: BLTAudit.MainUnconditional
       status: proved for large odd d; selected for Comparator
-    - source: Theorem 1.1, the two-sided bound
+    - source: Extension of Theorem 1.1 to every large d, the two-sided bound
       lean: BLT.aMin_two_sided_uncond
       module: BLTAudit.MainAllD
-      status: proved for every large d; selected for Comparator
-    - source: Theorem 1.1, the limit a_d / log d → 2π
+      status: proved for every large d (extension proved in Lean); selected for Comparator
+    - source: Extension of Theorem 1.1, the limit a_d / log d → 2π over all d (the note gives it through odd d)
       lean: BLT.aSeq_div_log_tendsto
       module: BLTAudit.MainAllD
-      status: proved; selected for Comparator
-    - source: Theorem 1.1
+      status: proved (extension proved in Lean); selected for Comparator
+    - source: Theorem 1.1 extended to every large d (two-sided bound and limit over all d; f_d statements along odd d)
       lean: BLT.main_uncond
       module: BLTAudit.MainAllD
-      status: proved; selected for Comparator
+      status: proved (extension proved in Lean); selected for Comparator
 
 acknowledgements: >-
   Lean and Mathlib contributors. Dependency licenses remain their own; this

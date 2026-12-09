@@ -31,9 +31,13 @@ Selected results, all proved with no hypothesis beyond those written in each sta
 * Theorem 4.1, the lower bound: for every `K`, every admissible window `f` with
   `d² E_N(f) ≤ K log d` has `d² E_N(f) ≥ 2π log d − 7π log log d − C` for large `d` (and the same
   for twisted unit arrays in Zak coordinates);
-* Theorem 1.1: `2π log d − 7π log log d − C ≤ a_d ≤ 2π log d + C` for every large `d`, odd or even;
-  `a_d / log d → 2π`; and along odd `d` the finite-Hermite window `f_d` is admissible with
-  `a_d ≤ d² E_N(f_d) ≤ a_d + 7π log log d + C` and `d² E_N(f_d) / a_d → 1`.
+* Theorem 1.1, as the note states it for sufficiently large odd `d`:
+  `2π log d − 7π log log d − C ≤ a_d ≤ 2π log d + C`, `a_d / log d → 2π` through odd `d`, and the
+  finite-Hermite window `f_d` is admissible with `a_d ≤ d² E_N(f_d) ≤ a_d + 7π log log d + C` and
+  `d² E_N(f_d) / a_d → 1`;
+* extensions proved in Lean, not stated in the note: the upper bound `a_d ≤ 2π log d + C` for large
+  even `d` (from the Gaussian phase array with its zero entry replaced by `1`), and with it and
+  Theorem 4.1 the two-sided bound for every large `d` and the limit `a_d / log d → 2π` over all `d`.
 
 The statements about `f_d` are along odd `d` only, as in the note. The constants are not explicit.
 
@@ -588,8 +592,11 @@ section
 open Filter Topology
 open scoped Real
 
-/-- **The lower bound of Theorem 1.1.** There are `C` and `D` such that
-`2π log d − 7π log log d − C ≤ a_d` for every `d ≥ D`, odd or even. -/
+/-- **The lower bound for `a_d`, every large `d` (extension of Theorem 1.1, proved in Lean).**
+There are `C` and `D` such that `2π log d − 7π log log d − C ≤ a_d` for every `d ≥ D`, odd or even.
+The note's Theorem 1.1 states this bound for large odd `d`; for every `d` it follows from
+Theorem 4.1, which the note states for odd or even `d`, together with the even-`d` upper bound
+`aMin_le_uncond` proved in Lean. -/
 theorem aMin_lower_uncond :
     ∃ C : ℝ, ∃ D : ℕ, ∀ (d : ℕ) [NeZero d], D ≤ d →
       2 * π * Real.log d - 7 * π * Real.log (Real.log d) - C ≤ aMin d := by
@@ -601,8 +608,10 @@ section
 -- from BLTAudit/EvenUpperBound.lean
 open scoped Real
 
-/-- **The upper bound of Theorem 1.1, every `d`.** There are `C` and `D` such that
-`a_d ≤ 2π log d + C` for every `d ≥ D`, odd or even. -/
+/-- **The upper bound for `a_d`, every large `d` (extension of Theorem 1.1, proved in Lean).**
+There are `C` and `D` such that `a_d ≤ 2π log d + C` for every `d ≥ D`, odd or even. The note's
+Theorem 1.1 states this bound for large odd `d` only; for even `d` the Lean development uses the
+Gaussian phase array with its zero entry replaced by `1`, an argument not in the note. -/
 theorem aMin_le_uncond :
     ∃ C : ℝ, ∃ D : ℕ, ∀ (d : ℕ) [NeZero d], D ≤ d → aMin d ≤ 2 * π * Real.log d + C := by
   sorry
@@ -614,10 +623,10 @@ section
 open Filter Topology
 open scoped Real
 
-/-- **Theorem 1.1 along odd `d`, with the finite-Hermite window.** For large odd `d`, `f_d` is
-admissible, `|d² E_N(f_d) − 2π log d| ≤ C`, `a_d` obeys the two-sided bound, `a_d ≤ d² E_N(f_d)` and
-`d² E_N(f_d) − a_d ≤ 7π log log d + C' + C`; and along odd `d`, `a_d / log d → 2π` and
-`d² E_N(f_d) / a_d → 1`. The constants are not explicit. -/
+/-- **Theorem 1.1 as stated in the note (sufficiently large odd `d`), with the finite-Hermite
+window.** For large odd `d`, `f_d` is admissible, `|d² E_N(f_d) − 2π log d| ≤ C`, `a_d` obeys the
+two-sided bound, `a_d ≤ d² E_N(f_d)` and `d² E_N(f_d) − a_d ≤ 7π log log d + C' + C`; and along odd
+`d`, `a_d / log d → 2π` and `d² E_N(f_d) / a_d → 1`. The constants are not explicit. -/
 theorem main_odd_uncond :
     ∃ C : ℝ, ∃ C' : ℝ, ∃ D : ℕ,
       (∀ (d : ℕ) [NeZero d], D ≤ d → Odd d →
@@ -639,23 +648,28 @@ section
 open Filter Topology
 open scoped Real
 
-/-- **Theorem 1.1, the two-sided bound.** There are `C` and `D` such that
-`2π log d − 7π log log d − C ≤ a_d ≤ 2π log d + C` for every `d ≥ D`, odd or even. -/
+/-- **The two-sided bound for `a_d`, every large `d` (extension of Theorem 1.1, proved in
+Lean).** There are `C` and `D` such that `2π log d − 7π log log d − C ≤ a_d ≤ 2π log d + C` for
+every `d ≥ D`, odd or even. The note's Theorem 1.1 states it for large odd `d`; the even case rests
+on the even-`d` upper bound proved in Lean. -/
 theorem aMin_two_sided_uncond :
     ∃ C : ℝ, ∃ D : ℕ, ∀ (d : ℕ) [NeZero d], D ≤ d →
       2 * π * Real.log d - 7 * π * Real.log (Real.log d) - C ≤ aMin d ∧
         aMin d ≤ 2 * π * Real.log d + C := by
   sorry
 
-/-- **Theorem 1.1, the limit constant.** `a_d / log d → 2π` over all `d`. -/
+/-- **The limit `a_d / log d → 2π` over all `d` (extension of Theorem 1.1, proved in Lean).**
+The note's Theorem 1.1 gives this limit as `d` tends to infinity through odd integers. -/
 theorem aSeq_div_log_tendsto :
     Tendsto (fun d : ℕ => aSeq d / Real.log d) atTop (𝓝 (2 * π)) := by
   sorry
 
-/-- **Theorem 1.1.** The two-sided bound for every large `d`, the limit `a_d / log d → 2π` over
-all `d`, and, along odd `d`, the finite-Hermite window `f_d` is admissible with
-`a_d ≤ d² E_N(f_d) ≤ a_d + 7π log log d + C` and `d² E_N(f_d) / a_d → 1`. The constants are not
-explicit. -/
+/-- **Theorem 1.1 extended to every large `d` (proved in Lean).** The two-sided bound for every
+large `d`, the limit `a_d / log d → 2π` over all `d`, and, along odd `d`, the finite-Hermite window
+`f_d` is admissible with `a_d ≤ d² E_N(f_d) ≤ a_d + 7π log log d + C` and
+`d² E_N(f_d) / a_d → 1`. The note's Theorem 1.1 is stated for sufficiently large odd `d`
+(`main_odd_uncond`); the statements for even `d` are extensions proved in the Lean development.
+The constants are not explicit. -/
 theorem main_uncond :
     ∃ C : ℝ, ∃ D : ℕ,
       (∀ (d : ℕ) [NeZero d], D ≤ d →

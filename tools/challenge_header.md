@@ -24,9 +24,13 @@ Selected results, all proved with no hypothesis beyond those written in each sta
 * Theorem 4.1, the lower bound: for every `K`, every admissible window `f` with
   `d² E_N(f) ≤ K log d` has `d² E_N(f) ≥ 2π log d − 7π log log d − C` for large `d` (and the same
   for twisted unit arrays in Zak coordinates);
-* Theorem 1.1: `2π log d − 7π log log d − C ≤ a_d ≤ 2π log d + C` for every large `d`, odd or even;
-  `a_d / log d → 2π`; and along odd `d` the finite-Hermite window `f_d` is admissible with
-  `a_d ≤ d² E_N(f_d) ≤ a_d + 7π log log d + C` and `d² E_N(f_d) / a_d → 1`.
+* Theorem 1.1, as the note states it for sufficiently large odd `d`:
+  `2π log d − 7π log log d − C ≤ a_d ≤ 2π log d + C`, `a_d / log d → 2π` through odd `d`, and the
+  finite-Hermite window `f_d` is admissible with `a_d ≤ d² E_N(f_d) ≤ a_d + 7π log log d + C` and
+  `d² E_N(f_d) / a_d → 1`;
+* extensions proved in Lean, not stated in the note: the upper bound `a_d ≤ 2π log d + C` for large
+  even `d` (from the Gaussian phase array with its zero entry replaced by `1`), and with it and
+  Theorem 4.1 the two-sided bound for every large `d` and the limit `a_d / log d → 2π` over all `d`.
 
 The statements about `f_d` are along odd `d` only, as in the note. The constants are not explicit.
 
