@@ -14,12 +14,22 @@ gathered, unchanged, into `BLTAudit/Defs.lean` and `BLTAudit/DefsMain.lean`. No 
 was changed. The development,
 item by item, is recorded in that repository's `ROADMAP.md`.
 
-Theorem 1.1 of the note says that the minimal rescaled critical Gabor energy satisfies
-`2π log d − 7π log log d − C ≤ a_d ≤ 2π log d + C`, so `a_d / log d → 2π`, and that the
-finite-Hermite window `f_d` attains `a_d` to relative order `O(log log d / log d)` along odd `d`.
-**The library proves Theorem 1.1 and Theorem 4.1 with no named hypothesis** (`main_uncond`,
-`lowerBound_uncond`), together with the results listed below. The two-sided bound and the limit hold
-for every large `d`, odd or even; the statements about `f_d` are along odd `d`, as in the note.
+Theorem 1.1 of the note says that, for every sufficiently large odd `d`, the minimal rescaled
+critical Gabor energy satisfies `2π log d − 7π log log d − C ≤ a_d ≤ 2π log d + C`, so
+`a_d / log d → 2π` through odd `d`, and that the finite-Hermite window `f_d` attains `a_d` to
+relative order `O(log log d / log d)`. The note proves the upper bound with the Gaussian trial
+window, which is defined only for odd `d`; its Theorem 4.1 (the lower bound) is stated for odd or
+even `d`.
+
+**The library proves Theorem 1.1 as stated (odd `d`) and Theorem 4.1 with no named hypothesis**
+(`main_odd_uncond`, `lowerBound_uncond`), together with the results listed below.
+
+**Extension proved in Lean, not in the note.** For even `d` the Lean development proves the upper
+bound `a_d ≤ 2π log d + C` using the Gaussian phase array with its zero entry replaced by `1`
+(`aMin_le_uncond`, `BLTAudit/EvenUpperBound.lean`). Combined with Theorem 4.1 this gives the
+two-sided bound for every large `d` and the limit `a_d / log d → 2π` over all `d`
+(`aMin_lower_uncond`, `aMin_two_sided_uncond`, `aSeq_div_log_tendsto`, `main_uncond`). The note does
+not state or prove these all-`d` results; the statements about `f_d` remain along odd `d`.
 
 ## Registered results
 
@@ -40,10 +50,10 @@ in `Challenge.lean`:
 | Proposition 3.1, (U4), along odd `d`: `\|E_h(U) − 2π log d\| ≤ C₁` for large odd `d` | `vortex2_uncond` |
 | Theorem 1.1, the upper bound along odd `d`: `a_d ≤ 2π log d + C` for large odd `d` | `aMin_le_odd_uncond` |
 | Theorem 4.1, the lower bound: for every `K`, each admissible `f` with `d² E_N(f) ≤ K log d` has `d² E_N(f) ≥ 2π log d − 7π log log d − C` for large `d`; the same for twisted unit arrays | `lowerBound_uncond`, `zakLowerBound` |
-| Theorem 1.1, the lower bound `a_d ≥ 2π log d − 7π log log d − C` and the upper bound `a_d ≤ 2π log d + C`, every large `d` | `aMin_lower_uncond`, `aMin_le_uncond`, `aMin_two_sided_uncond` |
-| Theorem 1.1, the limit `a_d / log d → 2π` over all `d` | `aSeq_div_log_tendsto` |
-| Theorem 1.1 along odd `d` with the finite-Hermite window: `f_d` admissible, `\|d² E_N(f_d) − 2π log d\| ≤ C`, `d² E_N(f_d) − a_d ≤ 7π log log d + C`, `d² E_N(f_d) / a_d → 1` | `main_odd_uncond` |
-| Theorem 1.1, as the note states it | `main_uncond` |
+| Theorem 1.1 as stated in the note (large odd `d`) with the finite-Hermite window: `f_d` admissible, `\|d² E_N(f_d) − 2π log d\| ≤ C`, the two-sided bound for `a_d`, `d² E_N(f_d) − a_d ≤ 7π log log d + C`, `a_d / log d → 2π` and `d² E_N(f_d) / a_d → 1` through odd `d` | `main_odd_uncond` |
+| *Extension proved in Lean:* the lower bound `a_d ≥ 2π log d − 7π log log d − C` and the upper bound `a_d ≤ 2π log d + C`, every large `d` | `aMin_lower_uncond`, `aMin_le_uncond`, `aMin_two_sided_uncond` |
+| *Extension proved in Lean:* the limit `a_d / log d → 2π` over all `d` | `aSeq_div_log_tendsto` |
+| *Extension proved in Lean:* Theorem 1.1 for every large `d` (all-`d` bound and limit, `f_d` statements along odd `d`) | `main_uncond` |
 
 All are proved with only Lean's standard axioms (`propext`, `Classical.choice`, `Quot.sound`);
 `Solution.lean` fails the build otherwise.
@@ -51,7 +61,8 @@ All are proved with only Lean's standard axioms (`propext`, `Classical.choice`, 
 ## Scope
 
 - The statements about the finite-Hermite window `f_d` are along odd `d` only, as in the note. For
-  even `d` the upper bound comes from the Gaussian phase array with its zero entry replaced by `1`.
+  even `d` the upper bound comes from the Gaussian phase array with its zero entry replaced by `1`;
+  this argument, and the all-`d` results that depend on it, are not in the note.
 - The development repository proves more than is registered here (1549 theorems at commit `4bf0149`);
   its `ROADMAP.md` lists the items, and the seventeen ticked items that the final proof does not use.
 
